@@ -47,8 +47,9 @@ See [.env.example](../.env.example). Summary:
 | `PORT` | Auto on Render | HTTP port (default 3000) |
 | `ADMIN_PASSWORD` | Recommended | Bearer token for `/api/admin/*` and admin UI |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Optional | Live Razorpay checkout; without → demo checkout path |
-| `GMAIL_USER` / `GMAIL_APP_PASSWORD` | Optional | SMTP send via Gmail app password |
-| `SHOP_ORDERS_EMAIL` | Optional | Shop alert inbox (defaults to Gmail user) |
+| `BREVO_API_KEY` / `BREVO_SENDER_EMAIL` | **Render free** | Order email via HTTPS (see [BREVO_SETUP.md](./BREVO_SETUP.md)) |
+| `GMAIL_USER` / `GMAIL_APP_PASSWORD` | Paid Render / local | SMTP via Gmail app password |
+| `SHOP_ORDERS_EMAIL` | Optional | Shop alert inbox (defaults to Brevo sender or Gmail user) |
 | `EMAIL_FROM_NAME` | Optional | Customer email “From” display name |
 | `MSG91_AUTH_KEY` / `MSG91_SENDER_ID` | Optional | India SMS; without → simulated in logs |
 | `ORDER_SMS` | Optional | Set `false` for email-only notifications |
@@ -104,8 +105,9 @@ Render provides `*.onrender.com` with HTTPS. Custom domain: configure in Render 
 | Black product images | ImgBB **page** URL instead of direct `i.ibb.co` | Use direct link; server rejects some page URLs |
 | Checkout slow popup | Was blocking on email/SMS (fixed in `dd79cf1`) | Deploy latest; notifications now background |
 | Cart not clearing after order | Old client or cancelled Razorpay | Deploy `43a318d+`; hard refresh |
-| Email “demo” only | Missing Gmail env | Set `GMAIL_USER` + `GMAIL_APP_PASSWORD` on Render |
-| Customer email in Spam | Personal Gmail SMTP | Mark not spam; consider transactional SMTP + domain |
+| Email “demo” only | No Brevo / Gmail env | Render free: [BREVO_SETUP.md](./BREVO_SETUP.md) |
+| `Connection timeout` on customer confirm | Render blocks SMTP | Set `BREVO_API_KEY` + redeploy |
+| Customer email in Spam | New sender reputation | Mark not spam; verify domain in Brevo later |
 | Admin 401 | Wrong/missing `ADMIN_PASSWORD` | Set on Render, redeploy |
 | Razorpay not opening | Missing keys or script load | Set test keys; check browser console |
 | Orders vanished after deploy | Ephemeral disk | Export catalog/orders; plan persistent DB/disk |

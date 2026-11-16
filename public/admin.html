@@ -214,12 +214,13 @@
         if (s.emailConfigured) {
           el.className =
             'text-xs border border-lime-900/60 bg-lime-950/30 text-lime-300 px-3 py-2';
-          el.textContent = `Email live → shop alerts go to ${s.shopOrdersEmail || 'GMAIL_USER'}. Customer email on each order is used for confirm/shipped mail.`;
+          const via = s.emailProvider === 'brevo' ? 'Brevo (HTTPS)' : 'SMTP';
+          el.textContent = `Email live (${via}) → shop: ${s.shopOrdersEmail || 'see SHOP_ORDERS_EMAIL'}. ${s.hint || ''}`;
         } else {
           el.className =
             'text-xs border border-amber-900/60 bg-amber-950/30 text-amber-200 px-3 py-2';
           el.textContent =
-            'Email is OFF (demo only). Render → Environment: GMAIL_USER + GMAIL_APP_PASSWORD (create App Password in Google Account → Security). SMS also demo until MSG91_AUTH_KEY is set.';
+            'Email OFF. Render FREE: set BREVO_API_KEY + BREVO_SENDER_EMAIL (see docs/BREVO_SETUP.md). Paid/local: GMAIL_USER + GMAIL_APP_PASSWORD. SMS demo until MSG91_AUTH_KEY.';
         }
       } catch (_) {
         el.classList.add('hidden');

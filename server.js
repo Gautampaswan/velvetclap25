@@ -852,7 +852,8 @@ app.post('/api/admin/orders/:orderRef/resend-customer-email', requireAdmin, asyn
   }
   if (!isEmailConfigured()) {
     return res.status(400).json({
-      error: 'Gmail SMTP not configured on server (GMAIL_USER + GMAIL_APP_PASSWORD).',
+      error:
+        'Email not configured (set BREVO_API_KEY on Render free, or GMAIL_USER + GMAIL_APP_PASSWORD on paid/local).',
     });
   }
 
@@ -878,17 +879,31 @@ app.post('/api/admin/orders/:orderRef/resend-customer-email', requireAdmin, asyn
 
 app.get('/api/admin/notifications/status', requireAdmin, (_req, res) => {
   const smsConfigured = Boolean(process.env.MSG91_AUTH_KEY?.trim());
+  const brevo = Boolean(process.env.BREVO_API_KEY?.trim());
+  const smtp = Boolean(
+    (process.env.GMAIL_USER || process.env.SMTP_USER)?.trim() &&
+      (process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS)?.trim()
+  );
+  let hint = 'Add BREVO_API_KEY + BREVO_SENDER_EMAIL on Render (free tier blocks Gmail SMTP ports).';
+  if (brevo) {
+    hint = 'Email via Brevo HTTPS (works on Render free). Verify sender in Brevo dashboard.';
+  } else if (smtp && isEmailConfigured()) {
+    hint =
+      'Email via Gmail SMTP. On Render free web services, SMTP often times out — use BREVO_API_KEY instead or upgrade Render.';
+  } else if (isEmailConfigured()) {
+    hint = 'Real emails will send to shop inbox and customer email on orders.';
+  }
   res.json({
     emailConfigured: isEmailConfigured(),
+    emailProvider: brevo ? 'brevo' : smtp ? 'smtp' : null,
     smsConfigured,
     shopOrdersEmail:
       process.env.SHOP_ORDERS_EMAIL?.trim() ||
+      process.env.BREVO_SENDER_EMAIL?.trim() ||
       process.env.GMAIL_USER?.trim() ||
       process.env.SMTP_USER?.trim() ||
       null,
-    hint: isEmailConfigured()
-      ? 'Real emails will send to shop inbox and customer email on orders.'
-      : 'Add GMAIL_USER + GMAIL_APP_PASSWORD on Render (Google App Password). Until then emails are demo-only in server logs.',
+    hint,
   });
 });
 

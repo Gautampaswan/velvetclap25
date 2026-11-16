@@ -49,14 +49,22 @@ Orders, **customer profiles** (by mobile), and newsletter: `data/store.json`.
 - **SMS (optional)** — set `MSG91_AUTH_KEY` on Render, or set `ORDER_SMS=false` for email-only.
 - **Track API** — `GET /api/track?orderRef=…&phone=10digits`
 
-### Gmail SMTP on Render (recommended for zero SMS cost)
+### Email on Render (free tier)
+
+**Render free web services block outbound SMTP (ports 465/587).** Gmail App Password is correct but you will see **`Connection timeout`** in admin — not a wrong password.
+
+| Hosting | What to use |
+|---------|-------------|
+| **Render free** | [Brevo](https://www.brevo.com) — set `BREVO_API_KEY` + `BREVO_SENDER_EMAIL` (verified sender in Brevo) + `SHOP_ORDERS_EMAIL` for alerts |
+| **Render paid** or **local** | Gmail SMTP below |
+
+**Brevo on Render:** API key → **Environment** → verify sender email → redeploy → **Resend email to customer** on past orders.
+
+### Gmail SMTP (local or paid Render)
 
 1. Google Account → **Security** → enable **2-Step Verification**.
 2. **App passwords** → create one for “Mail” → copy the 16-character password.
-3. On Render **Environment**, set:
-   - `GMAIL_USER` — your Gmail address
-   - `GMAIL_APP_PASSWORD` — the app password (not your login password)
-   - `SHOP_ORDERS_EMAIL` — same Gmail or another inbox for alerts
+3. Set `GMAIL_USER`, `GMAIL_APP_PASSWORD`, optional `SHOP_ORDERS_EMAIL`.
 4. Optional: `ORDER_SMS=false` to skip MSG91 entirely.
 
 ### Customer emails in Spam (Gmail)
