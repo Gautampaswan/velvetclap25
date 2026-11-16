@@ -2400,7 +2400,7 @@
           theme: { color: '#C6FF00' },
           handler: async (response) => {
             try {
-              const verified = await apiFetch('/api/orders/verify', {
+              const verified = await apiFetch('/api/verify-payment', {
                 method: 'POST',
                 body: JSON.stringify({
                   orderRef: data.orderRef,

@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
@@ -33,6 +34,39 @@ if (razorpayEnabled) {
     key_id: RAZORPAY_KEY_ID,
     key_secret: RAZORPAY_KEY_SECRET,
   });
+}
+
+function verifyRazorpayPaymentSignature(orderId, paymentId, signature) {
+  if (!RAZORPAY_KEY_SECRET || !orderId || !paymentId || !signature) return false;
+  const expected = crypto
+    .createHmac('sha256', RAZORPAY_KEY_SECRET)
+    .update(`${orderId}|${paymentId}`)
+    .digest('hex');
+  return expected === signature;
+}
+
+function markVaultOrderPaid(orderRef, orderId, paymentId) {
+  const store = readStore();
+  const order = findOrder(store, orderRef);
+  if (!order) return { error: 'Order not found.', status: 404 };
+
+  order.status = 'paid';
+  order.razorpayOrderId = orderId;
+  order.razorpayPaymentId = paymentId;
+  order.paidAt = new Date().toISOString();
+  writeStore(store);
+  queueOrderConfirmNotifications(orderRef);
+
+  const storeProfile = order.customer?.phone ? store.customers[order.customer.phone] : null;
+  return {
+    ok: true,
+    orderRef,
+    status: 'paid',
+    profileId: order.customerProfileId || storeProfile?.profileId,
+    profile: customerProfilePayload(storeProfile),
+    notificationsQueued: true,
+    message: 'Payment verified. Your vault order is confirmed!',
+  };
 }
 
 app.use(cors());
@@ -619,6 +653,84 @@ app.get('/api/payments/config', (_req, res) => {
   });
 });
 
+/** Razorpay Standard Checkout — create order (amount in paise). */
+app.post('/api/create-order', async (req, res) => {
+  if (!razorpayEnabled) {
+    return res.status(503).json({
+      error: 'Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.',
+    });
+  }
+
+  const amount = Number(req.body?.amount);
+  const currency = String(req.body?.currency || 'INR')
+    .trim()
+    .toUpperCase();
+  const receipt = String(req.body?.receipt || `rcpt_${Date.now()}`).slice(0, 40);
+
+  if (!Number.isFinite(amount) || amount < 100) {
+    return res.status(400).json({ error: 'amount is required in paise (minimum 100).' });
+  }
+
+  try {
+    const rzpOrder = await razorpayClient.orders.create({
+      amount: Math.round(amount),
+      currency,
+      receipt,
+      notes: req.body?.notes && typeof req.body.notes === 'object' ? req.body.notes : undefined,
+    });
+    res.json({
+      order_id: rzpOrder.id,
+      amount: rzpOrder.amount,
+      currency: rzpOrder.currency,
+      key_id: RAZORPAY_KEY_ID,
+    });
+  } catch (err) {
+    const status = err.statusCode === 401 ? 401 : 502;
+    return res.status(status).json({
+      error: 'Could not create Razorpay order.',
+      detail: err.error?.description || err.message,
+    });
+  }
+});
+
+function handleRazorpayVerifyPayment(req, res) {
+  if (!razorpayEnabled) {
+    return res.status(503).json({
+      error: 'Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.',
+    });
+  }
+
+  const body = req.body || {};
+  const orderId = body.razorpay_order_id || body.order_id;
+  const paymentId = body.razorpay_payment_id || body.payment_id;
+  const signature = body.razorpay_signature || body.signature;
+  const orderRef = body.orderRef;
+
+  if (!orderId || !paymentId || !signature) {
+    return res.status(400).json({
+      error: 'Missing razorpay_order_id, razorpay_payment_id, or razorpay_signature.',
+      ok: false,
+    });
+  }
+
+  if (!verifyRazorpayPaymentSignature(orderId, paymentId, signature)) {
+    return res.status(400).json({ error: 'Payment signature verification failed.', ok: false });
+  }
+
+  if (orderRef) {
+    const result = markVaultOrderPaid(orderRef, orderId, paymentId);
+    if (result.error) {
+      return res.status(result.status).json({ error: result.error, ok: false });
+    }
+    return res.json({ ...result, verified: true });
+  }
+
+  res.json({ ok: true, verified: true });
+}
+
+/** Razorpay Standard Checkout — verify payment signature (HMAC-SHA256). */
+app.post('/api/verify-payment', handleRazorpayVerifyPayment);
+
 app.get('/api/products', (req, res) => {
   reloadProducts();
   res.json({ products: filterProducts(req.query), total: products.length });
@@ -1089,58 +1201,7 @@ app.post('/api/orders', async (req, res) => {
   }
 });
 
-app.post('/api/orders/verify', async (req, res) => {
-  if (!razorpayEnabled) {
-    return res.status(400).json({ error: 'Razorpay is not configured on this server.' });
-  }
-
-  const {
-    orderRef,
-    razorpay_order_id: orderId,
-    razorpay_payment_id: paymentId,
-    razorpay_signature: signature,
-  } = req.body || {};
-
-  if (!orderRef || !orderId || !paymentId || !signature) {
-    return res.status(400).json({ error: 'Missing payment verification fields.' });
-  }
-
-  const expected = crypto
-    .createHmac('sha256', RAZORPAY_KEY_SECRET)
-    .update(`${orderId}|${paymentId}`)
-    .digest('hex');
-
-  if (expected !== signature) {
-    return res.status(400).json({ error: 'Payment signature verification failed.' });
-  }
-
-  const store = readStore();
-  const order = findOrder(store, orderRef);
-  if (!order) {
-    return res.status(404).json({ error: 'Order not found.' });
-  }
-
-  order.status = 'paid';
-  order.razorpayOrderId = orderId;
-  order.razorpayPaymentId = paymentId;
-  order.paidAt = new Date().toISOString();
-  writeStore(store);
-  queueOrderConfirmNotifications(orderRef);
-
-  const storeProfile = order.customer?.phone
-    ? store.customers[order.customer.phone]
-    : null;
-
-  res.json({
-    ok: true,
-    orderRef,
-    status: 'paid',
-    profileId: order.customerProfileId || storeProfile?.profileId,
-    profile: customerProfilePayload(storeProfile),
-    notificationsQueued: true,
-    message: 'Payment verified. Your vault order is confirmed!',
-  });
-});
+app.post('/api/orders/verify', handleRazorpayVerifyPayment);
 
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api')) return next();

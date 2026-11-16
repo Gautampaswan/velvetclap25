@@ -30,9 +30,11 @@ Without Razorpay keys, checkout runs in **demo mode** (order saved, no payment g
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/api/payments/config` | Public Razorpay key + enabled flag |
+| POST | `/api/create-order` | Razorpay Standard: `{ amount }` in **paise** (min 100), optional `receipt`, `currency` |
+| POST | `/api/verify-payment` | Verify `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature` (+ `orderRef` for vault orders) |
 | GET | `/api/products` | Catalog filters |
-| POST | `/api/orders` | `{ items, couponCode, paymentMethod: "online" \| "cod" }` |
-| POST | `/api/orders/verify` | Razorpay payment signature verify |
+| POST | `/api/orders` | `{ items, couponCode, paymentMethod: "online" \| "cod" }` — online flow creates Razorpay order + opens checkout |
+| POST | `/api/orders/verify` | Alias of `/api/verify-payment` |
 | POST | `/api/delivery/check` | Pincode delivery estimate |
 | POST | `/api/coupons/validate` | Promo codes (`VC25`) |
 | POST | `/api/newsletter` | Email signup |
