@@ -282,7 +282,7 @@
           </div>
           <div class="text-[#D4612F] text-xs mt-1">₹${o.total} · ${new Date(o.createdAt).toLocaleString('en-IN')}${o.customerProfileId ? ` · ${o.customerProfileId}` : ''}</div>
           <div class="text-xs text-zinc-400 mt-2">${items}</div>
-          ${c.name ? `<div class="text-xs text-zinc-300 mt-2"><strong>${c.name}</strong> · ${c.phone || ''}${emailLine}<br/>${c.address || ''} · PIN ${c.pincode || ''}<span class="text-zinc-500">${confirmNote}</span></div>` : '<div class="text-xs text-amber-500 mt-2">No address (old order)</div>'}
+          ${c.name ? `<div class="text-xs text-zinc-300 mt-2"><strong>${c.name}</strong> · ${c.phone || ''}${emailLine}<br/>${c.address || ''} · PIN ${c.pincode || ''}${c.liveLocation ? `<br/><span class="text-zinc-500">Map: </span><a href="${c.liveLocation}" target="_blank" rel="noopener" class="text-[#D4612F] hover:underline break-all">${c.liveLocation}</a>` : ''}<span class="text-zinc-500">${confirmNote}</span></div>` : '<div class="text-xs text-amber-500 mt-2">No address (old order)</div>'}
           ${shippedInfo}
           <div class="flex gap-2 mt-3 flex-wrap items-center">
             ${canPack ? `<button type="button" class="btn-pack text-xs bg-[#D4612F] text-white px-2 py-1 font-bold uppercase" data-ref="${o.orderRef}">Mark packed</button>` : ''}

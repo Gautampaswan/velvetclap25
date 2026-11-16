@@ -216,6 +216,7 @@ function upsertCustomerProfile(store, customer, orderRef) {
       address: customer.address,
       pincode: customer.pincode,
       email: customer.email || '',
+      liveLocation: customer.liveLocation || '',
       orderRefs: [],
       createdAt: new Date().toISOString(),
     };
@@ -225,6 +226,7 @@ function upsertCustomerProfile(store, customer, orderRef) {
     profile.address = customer.address;
     profile.pincode = customer.pincode;
     if (customer.email) profile.email = customer.email;
+    if (customer.liveLocation) profile.liveLocation = customer.liveLocation;
     profile.updatedAt = new Date().toISOString();
   }
   if (!profile.orderRefs.includes(orderRef)) profile.orderRefs.push(orderRef);
@@ -240,6 +242,7 @@ function customerProfilePayload(profile) {
     pincode: profile.pincode,
     address: profile.address,
     email: profile.email || '',
+    liveLocation: profile.liveLocation || '',
   };
 }
 
@@ -723,6 +726,8 @@ function validateCustomerForOrder(customer) {
   if (String(c.address || '').trim().length < 10) return 'Full delivery address required.';
   const email = String(c.email || '').trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Invalid email address.';
+  const live = String(c.liveLocation || '').trim();
+  if (live && live.length > 500) return 'Live location link is too long.';
   return null;
 }
 
@@ -986,6 +991,7 @@ app.post('/api/orders', async (req, res) => {
     pincode: String(customer.pincode || '').trim(),
     address: String(customer.address || '').trim(),
     email: String(customer.email || '').trim(),
+    liveLocation: String(customer.liveLocation || '').trim() || undefined,
   };
 
   const store = readStore();
