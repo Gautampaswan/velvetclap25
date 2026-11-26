@@ -367,7 +367,7 @@ const UTTARAKHAND_REGIONAL_PREFIXES = ['249', '262', '263'];
 const EXPRESS_PIN_PREFIXES = ['400', '401', '110', '122', '201', '560', '561', '562'];
 
 const PAN_INDIA_FREE_SHIPPING_MIN = 999;
-const DEHRADUN_SAME_DAY_MIN = 1599;
+const DEHRADUN_SAME_DAY_MIN = 600;
 
 function isDehradunPin(pin) {
   const p = String(pin || '').trim();
