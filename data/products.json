@@ -277,5 +277,36 @@
     "details": "Key Highlights\n- Elegant blush pink colour.\n- Soft, smooth suede-look texture.\n- Stylish notched lapel collar.\n- Premium gold-tone button detailing.\n- Flattering tailored silhouette.\n- Perfect for office and smart casual styling.",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-110",
+    "title": "WOMEN'S ORCHID PURPLE PREMIUM WOOL-BLEND BLAZER",
+    "subtitle": "Elevate your winter wardrobe with a stylish, elegant tailored blazer featuring a soft-touch finish, structured silhouette, and statement gold-tone buttons.",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "46% OFF",
+    "price": 1500,
+    "originalPrice": 2800,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/Z6wVPfhF/Orchid-Purple-Tailored-Blazer-Poster.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 5,
+    "details": "Key Features\n- Premium Fabric: Soft-touch, suede-like wool-blend finish.\n- Elegant Design: Classic notch lapel collar with a sophisticated look.\n- Stylish Detailing: Beautiful gold-tone decorative buttons.\n- Tailored Fit: Structured silhouette for a flattering appearance.\n- Full Sleeves: Long sleeves for a polished winter look.\n- Versatile Styling: Perfect for office wear, parties, casual outings, and winter occasions.\n- Beautiful Color: Trendy orchid purple shade.\n- Comfortable Wear: Smooth inner lining for added comfort.",
+    "audience": "women",
+    "collection": null
   }
 ]
