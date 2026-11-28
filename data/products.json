@@ -122,5 +122,36 @@
     "details": "Key Features\n- Elegant deep plum purple colour.\n- Stylish wide lapel collar.\n- Double-breasted button design.\n- Adjustable waist belt with buckle.\n- Full sleeves with button-detail cuffs.\n- Sophisticated winter fashion styling.",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-105",
+    "title": "WOMEN'S CAMEL BROWN TAILORED BLAZER",
+    "subtitle": "Elegant Short Blazer with Notched Lapel, Decorative Buttons and Full Sleeves.",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "40% OFF",
+    "price": 1500,
+    "originalPrice": 2500,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/WWDmf5By/Velvet-Clap-Camel-Blazer-Showcase.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Highlights\n- Elegant tailored design\n- Stylish decorative buttons\n- Premium-looking finish\n- Smart and versatile styling",
+    "audience": "women",
+    "collection": null
   }
 ]
