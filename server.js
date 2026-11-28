@@ -122,12 +122,12 @@ function loadProductsRaw() {
   return JSON.parse(fs.readFileSync(productsPath, 'utf8'));
 }
 
-const { queueCatalogGitHubSync, getLastCatalogSync, catalogSyncEnabled } = require('./lib/githubCatalogSync');
+const { runCatalogGitHubSync, getLastCatalogSync, catalogSyncEnabled } = require('./lib/githubCatalogSync');
 
 function saveProductsRaw(list) {
   const json = JSON.stringify(list, null, 2);
   fs.writeFileSync(productsPath, json, 'utf8');
-  queueCatalogGitHubSync(json);
+  return json;
 }
 
 let products = loadProductsRaw();
@@ -641,10 +641,16 @@ app.post('/api/support/chat', (req, res) => {
 });
 
 app.get('/api/health', (_req, res) => {
+  const sync = getLastCatalogSync();
   res.json({
     ok: true,
     service: 'velvetclap25',
     payments: { razorpayEnabled },
+    catalog: {
+      githubSyncConfigured: catalogSyncEnabled(),
+      lastGithubSyncOk: sync.ok,
+      lastGithubSyncAt: sync.at,
+    },
   });
 });
 
@@ -770,7 +776,7 @@ app.get('/api/admin/products/export', requireAdmin, (_req, res) => {
   res.send(JSON.stringify(products, null, 2));
 });
 
-app.post('/api/admin/products', requireAdmin, (req, res) => {
+app.post('/api/admin/products', requireAdmin, async (req, res) => {
   reloadProducts();
   const body = req.body || {};
   const errors = validateProductInput(body);
@@ -817,33 +823,48 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
   }
 
   products.push(product);
-  saveProductsRaw(products);
+  const catalogJson = saveProductsRaw(products);
+  const catalogSync = await runCatalogGitHubSync(catalogJson);
   res.status(201).json({
     ok: true,
     product: withOptimizedImages(product),
-    catalogSync: catalogSyncEnabled()
-      ? { queued: true, hint: 'Catalog will push to GitHub in the background (triggers Render deploy if connected).' }
-      : { enabled: false, hint: 'Set GITHUB_TOKEN + GITHUB_OWNER + GITHUB_REPO to auto-backup catalog to GitHub.' },
+    catalogSync: catalogSync.enabled
+      ? catalogSync
+      : {
+          enabled: false,
+          hint: 'Set GITHUB_TOKEN + GITHUB_OWNER + GITHUB_REPO on Render, then redeploy latest code.',
+        },
   });
 });
 
-app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/products/:id', requireAdmin, async (req, res) => {
   reloadProducts();
   const before = products.length;
   products = products.filter((p) => p.id !== req.params.id);
   if (products.length === before) {
     return res.status(404).json({ error: 'Product not found' });
   }
-  saveProductsRaw(products);
+  const catalogJson = saveProductsRaw(products);
+  const catalogSync = await runCatalogGitHubSync(catalogJson);
   res.json({
     ok: true,
     removed: req.params.id,
-    catalogSync: catalogSyncEnabled() ? { queued: true } : { enabled: false },
+    catalogSync: catalogSync.enabled ? catalogSync : { enabled: false },
   });
 });
 
 app.get('/api/admin/catalog/sync-status', requireAdmin, (_req, res) => {
   res.json(getLastCatalogSync());
+});
+
+app.post('/api/admin/catalog/sync-now', requireAdmin, async (_req, res) => {
+  reloadProducts();
+  const catalogJson = saveProductsRaw(products);
+  const catalogSync = await runCatalogGitHubSync(catalogJson);
+  if (!catalogSync.ok && !catalogSync.skipped) {
+    return res.status(502).json({ ok: false, catalogSync });
+  }
+  res.json({ ok: true, count: products.length, catalogSync });
 });
 
 const FULFILLMENT_STATUSES = ['cod_confirmed', 'paid', 'demo_confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];

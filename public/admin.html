@@ -32,6 +32,7 @@
         <span id="product-count" class="text-sm text-zinc-400"></span>
         <span id="orders-badge" class="text-sm text-[#D4612F] font-bold"></span>
         <button id="btn-export" class="text-xs border border-zinc-600 px-3 py-1.5 hover:border-[#D4612F] uppercase font-bold">Export catalog JSON</button>
+        <button id="btn-sync-github" type="button" class="text-xs border border-lime-700 text-lime-300 px-3 py-1.5 hover:border-lime-400 uppercase font-bold">Push catalog to GitHub</button>
         <p id="catalog-sync-banner" class="w-full text-[11px] text-zinc-500 border border-zinc-800 bg-[#0B0B0D] px-3 py-2 leading-relaxed">
           <strong class="text-zinc-300">Catalog backup.</strong> With <strong class="text-zinc-400">GitHub auto-sync</strong> on Render, new products save to GitHub automatically. Otherwise use <strong class="text-[#D4612F]">Export catalog JSON</strong> and commit <code class="text-zinc-400">data/products.json</code>.
         </p>
@@ -459,6 +460,24 @@
       showApp(false);
     });
 
+    document.getElementById('btn-sync-github').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-sync-github');
+      btn.disabled = true;
+      try {
+        const result = await api('/api/admin/catalog/sync-now', { method: 'POST', body: '{}' });
+        if (result.catalogSync?.ok) {
+          alert(`GitHub updated with ${result.count} product(s). Safe to redeploy.`);
+        } else {
+          alert(`GitHub sync failed: ${result.catalogSync?.message || 'Unknown error'}`);
+        }
+        await loadProducts();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     document.getElementById('btn-export').addEventListener('click', async () => {
       const res = await fetch('/api/admin/products/export', { headers: headers() });
       const blob = await res.blob();
@@ -566,11 +585,17 @@
       try {
         const created = await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
         msg.className = 'text-xs text-[#D4612F]';
-        msg.textContent = created.catalogSync?.queued
-          ? 'Product added on store. GitHub backup queued (~1 min).'
-          : created.catalogSync?.hint
-            ? `Product added. ${created.catalogSync.hint}`
-            : 'Product added — visible on the store now.';
+        if (created.catalogSync?.ok) {
+          msg.className = 'text-xs text-lime-400';
+          msg.textContent = `Product added + saved to GitHub (deploy may take ~1 min).`;
+        } else if (created.catalogSync?.message && created.catalogSync.enabled) {
+          msg.className = 'text-xs text-red-400';
+          msg.textContent = `Product added on store but GitHub sync failed: ${created.catalogSync.message}`;
+        } else if (created.catalogSync?.hint) {
+          msg.textContent = `Product added. ${created.catalogSync.hint}`;
+        } else {
+          msg.textContent = 'Product added — visible on the store now.';
+        }
         form.reset();
         form.querySelector('[name="sizes"]').value = 'S, M, L, XL';
         form.querySelector('[name="colorName"]').value = 'Front';
