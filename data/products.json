@@ -1,35 +1,5 @@
 [
   {
-    "id": "vc-102",
-    "title": "MAROON & WHITE COLORBLOCKED TYPOGRAPHIC CREWNECK",
-    "subtitle": "Drawing Arts\" Typography Colorblocked Boxy Sweatshirt",
-    "category": "tees",
-    "fit": "Oversized",
-    "tag": "NEW DROP",
-    "tagType": "lime",
-    "discount": "29% OFF",
-    "price": 999,
-    "originalPrice": 1399,
-    "rating": 4.8,
-    "reviewsCount": 0,
-    "colors": [
-      {
-        "name": "Maroon / Burgundy and Off-White / Cream",
-        "hex": "#262626",
-        "image": "https://i.ibb.co/qZLXhQj/Whats-App-Image-2026-11-14-at-7-06-45-PM.jpg"
-      }
-    ],
-    "sizes": [
-      "M",
-      "L",
-      "XL"
-    ],
-    "stockLeft": 10,
-    "details": "Relaxed Boxy Fit with dropped shoulders\nKey Features:\n\nContrast maroon ribbed crew neckline, cuffs, and sleeves.\n\nArtistic vintage script typography (\"Callex - Drawing Arts Jain Jeans\") printed across the chest.\n\nPremium soft-touch fabric designed for all-day comfort and warmth.\n\nClean straight hemline with a structured drape\n\nIdeal For: Casual daily wear, aesthetic streetwear combinations, and college style.",
-    "audience": "unisex",
-    "collection": null
-  },
-  {
     "id": "vc-103",
     "title": "SKY BLUE \"GT3RS\" MINIMALIST CREWNECK SWEATSHIRT",
     "subtitle": "GT3RS Minimalist Statement Boxy Sweatshirt",
