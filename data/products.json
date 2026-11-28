@@ -60,5 +60,36 @@
     "details": "Key highlights\n- Elegant double-breasted design.\n- Adjustable waist belt with buckle.\n- Stylish lapel collar.\n- Full sleeves with button detailing.\n- Long-length winter styling.",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-103",
+    "title": "WOMEN'S MINT GREEN DOUBLE-BREASTED BELTED LONG COAT",
+    "subtitle": "Elegant Winter Coat with Lapel Collar, Double-Breasted Buttons & Adjustable Waist Belt",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "40% OFF",
+    "price": 1500,
+    "originalPrice": 2500,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/G454TNLk/Velvet-Clap-Mint-Green-Coat-Guide.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Features\n- Elegant double-breasted design.\n- Adjustable waist belt with buckle.\n- Stylish wide lapel collar.\n- Full sleeves with button detailing on cuffs.\n- Sophisticated solid mint-green colour.\n- Suitable for winter and everyday styling.",
+    "audience": "women",
+    "collection": null
   }
 ]
