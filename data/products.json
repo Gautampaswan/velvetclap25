@@ -153,5 +153,36 @@
     "details": "Key Highlights\n- Elegant tailored design\n- Stylish decorative buttons\n- Premium-looking finish\n- Smart and versatile styling",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-106",
+    "title": "WOMEN'S BLACK VELVET BLAZER",
+    "subtitle": "Elegant Velvet Blazer with Notched Lapel, Front Button Closure and Full Sleeves.",
+    "category": "jackets",
+    "fit": "Oversized",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "40% OFF",
+    "price": 1500,
+    "originalPrice": 2500,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/yBMK9bvh/Velvet-Clap-Black-Velvet-Blazer-Showcase.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Highlights\n- Soft velvet-look finish\n- Elegant decorative buttons\n- Stylish tailored silhouette\n- Suitable for office and party wear",
+    "audience": "women",
+    "collection": null
   }
 ]
