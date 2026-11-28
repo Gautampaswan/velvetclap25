@@ -246,5 +246,36 @@
     "details": "Key Highlights\n- Premium velvet-look texture\n- Elegant decorative buttons\n- Stylish lapel collar\n- Smart tailored appearance\n- Suitable for office and party wear",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-109",
+    "title": "WOMEN'S BLUSH PINK TAILORED BLAZER",
+    "subtitle": "Women's Blush Pink Tailored Blazer",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "46% OFF",
+    "price": 1500,
+    "originalPrice": 2800,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/chGKDmdg/Blush-Pink-Tailored-Blazer-Showcase.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Highlights\n- Elegant blush pink colour.\n- Soft, smooth suede-look texture.\n- Stylish notched lapel collar.\n- Premium gold-tone button detailing.\n- Flattering tailored silhouette.\n- Perfect for office and smart casual styling.",
+    "audience": "women",
+    "collection": null
   }
 ]
