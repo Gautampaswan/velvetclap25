@@ -1,36 +1,5 @@
 [
   {
-    "id": "vc-102",
-    "title": "WOMEN'S LONG COAT",
-    "subtitle": "Women's Long Coat",
-    "category": "jackets",
-    "fit": "Relaxed Fit",
-    "tag": "NEW DROP",
-    "tagType": "lime",
-    "discount": "40% OFF",
-    "price": 1500,
-    "originalPrice": 2500,
-    "rating": 4.8,
-    "reviewsCount": 0,
-    "colors": [
-      {
-        "name": "Front",
-        "hex": "#262626",
-        "image": "https://i.ibb.co/d0kKRsyG/Elegant-Camel-Wool-Coat-Showcase.png"
-      }
-    ],
-    "sizes": [
-      "M",
-      "L",
-      "XL",
-      "XXL"
-    ],
-    "stockLeft": 10,
-    "details": "# Women's Camel Brown Double-Breasted Belted Coat\n\nElevate your winter wardrobe with timeless elegance. This beautiful camel brown coat combines classic tailoring with a modern fashion-forward silhouette.\n\nDesigned with a sophisticated wide lapel collar, stylish double-breasted buttons and a matching adjustable waist belt, it creates an elegant and structured look.\n\n### Key Features\n- Stylish wide lapel collar\n- Double-breasted button-front design\n- Matching adjustable waist belt\n- Full-length sleeves\n- Button-detail cuff straps\n- Elegant back belt detailing\n- Rich camel brown color\n- Classic tailored silhouette\n\n### Product Information\n- Product: Women's Long Coat\n- Color: Camel Brown\n- Pattern: Solid\n- Sleeve: Full Sleeve\n- Neck: Notched Lapel\n- Fit: Tailored\n- Style: Western\n- Season: Autumn / Winter\n- Occasion: Casual, Office, Formal & Evening\n\n### Styling Recommendation\nPair it with a black turtleneck, fitted trousers and knee-high boots for a sophisticated winter look.\n\n### Care Instructions\nFollow the garment's actual wash-care label. Professional dry cleaning is recommended only if specified by the manufacturer.",
-    "audience": "women",
-    "collection": null
-  },
-  {
     "id": "vc-103",
     "title": "WOMEN'S CAMEL BROWN DOUBLE-BREASTED BELTED COAT",
     "subtitle": "Elegant Winter Style with a Timeless Silhouette",
