@@ -778,7 +778,7 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
     id: body.id && String(body.id).trim() ? String(body.id).trim() : nextProductId(products),
     title: String(body.title).trim().toUpperCase(),
     subtitle: String(body.subtitle || '').trim(),
-    category: body.category || 'tees',
+    category: body.category || 'new-arrivals',
     fit: body.fit || 'Oversized',
     tag: body.tag || 'NEW DROP',
     tagType: body.tagType || 'lime',
