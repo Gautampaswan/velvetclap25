@@ -1,41 +1,5 @@
 [
   {
-    "id": "vc-106",
-    "title": "WOMEN'S DEEP PLUM PURPLE VELVET TAILORED BLAZER",
-    "subtitle": "Premium Plush Velvet Blazer with Elegant Metallic Ring Buttons",
-    "category": "jackets",
-    "fit": "Relaxed Fit",
-    "tag": "NEW DROP",
-    "tagType": "lime",
-    "discount": "40% OFF",
-    "price": 1500,
-    "originalPrice": 2500,
-    "rating": 4.8,
-    "reviewsCount": 0,
-    "colors": [
-      {
-        "name": "Front",
-        "hex": "#262626",
-        "image": "https://i.ibb.co/k2x2Td1Z/Plum-Velvet-Blazer-Studio-Portrait.png"
-      },
-      {
-        "name": "Back view",
-        "hex": "#262626",
-        "image": "https://i.ibb.co/RGRb5MKp/Plum-Velvet-Blazer-Back-View.png"
-      }
-    ],
-    "sizes": [
-      "M",
-      "L",
-      "XL",
-      "XXL"
-    ],
-    "stockLeft": 10,
-    "details": "Product Description\n\nAdd sophistication to your wardrobe with this elegant Women's Deep Plum Purple Velvet Blazer. Featuring a beautiful plush velvet-like texture, stylish notched lapel collar and a tailored silhouette, this blazer is perfect for creating a classy and fashionable look. The decorative metallic ring buttons add a distinctive premium touch.\n\nProduct Specifications\n\nProduct Type: Women's Blazer\n\nColor: Deep Plum Purple\n\nPattern: Solid\n\nFabric Appearance: Velvet-Like Plush Finish\n\nNeck: Notched Lapel Collar\n\nSleeve Length: Full Sleeves\n\nClosure: Front Button Closure\n\nButton Style: Metallic Ring Design\n\nNumber of Visible Buttons: 2\n\nFit: Regular Tailored Fit\n\nLength: Hip Length\n\nBack Design: Plain Tailored Back\n\nOccasion: Casual, Office, Party & Evening Wear\n\nSeason: Winter & Autumn\n\nGender: Women\n\nStyling Suggestions\n\nPair with blue denim jeans for a smart casual look.\n\nStyle with black trousers for an elegant office outfit.\n\nPair with a fitted top and ankle boots for an evening look.\n\nCare Instructions\n\nFollow the garment's actual wash-care label. Professional dry cleaning is recommended if specified by the manufacturer. Avoid direct ironing on the velvet surface. Store on a hanger to maintain its shape and texture.",
-    "audience": "women",
-    "collection": null
-  },
-  {
     "id": "vc-107",
     "title": "WOMEN'S CAMEL BROWN SUEDE BLAZER",
     "subtitle": "Women's Camel Brown Suede Blazer",
