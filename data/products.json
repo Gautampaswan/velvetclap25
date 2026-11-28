@@ -1,1 +1,33 @@
-[]
+[
+  {
+    "id": "vc-101",
+    "title": "WOMEN'S BEIGE DOUBLE-BREASTED BELTED LONG COAT",
+    "subtitle": "Elegant Beige Winter Coat with Lapel Collar, Double-Breasted Buttons and Adjustable Waist Belt.",
+    "category": "jackets",
+    "fit": "Oversized",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "40% OFF",
+    "price": 1500,
+    "originalPrice": 2500,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/0RFnfpnm/Velvet-Clap-Beige-Belted-Coat-Poster.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "",
+    "audience": "women",
+    "collection": null
+  }
+]
