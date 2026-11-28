@@ -184,5 +184,36 @@
     "details": "Key Highlights\n- Soft velvet-look finish\n- Elegant decorative buttons\n- Stylish tailored silhouette\n- Suitable for office and party wear",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-107",
+    "title": "WOMEN'S CAMEL BROWN BLAZER",
+    "subtitle": "Stylish Blazer with Lapel Collar, Front Button Closure and Full Sleeves for a Smart Look.",
+    "category": "jackets",
+    "fit": "Oversized",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "46% OFF",
+    "price": 1500,
+    "originalPrice": 2800,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/8gZsY71y/Velvet-Clap-Camel-Blazer-Showcase.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Highlights\n- Elegant camel brown colour\n- Stylish lapel collar\n- Decorative metallic buttons\n- Smart tailored design\n- Suitable for office and party wear",
+    "audience": "women",
+    "collection": null
   }
 ]
