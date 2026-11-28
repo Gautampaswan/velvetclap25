@@ -1361,21 +1361,24 @@
             <!-- Product Specs & Detail Stack -->
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3 bg-surface">
               
-              <!-- Colors Swatches & Rating Row -->
+              <!-- Gallery thumbs / color swatches & rating -->
               <div class="flex items-center justify-between text-xs font-space">
-                <!-- Color Dots -->
-                <div class="flex items-center gap-2">
-                  <div class="flex items-center -space-x-1">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${product.colors.length > 1 ? `
+                  <div class="flex items-center gap-1">
                     ${product.colors.map((c, idx) => `
                       <button 
-                        onclick="switchCardColor('${product.id}', ${idx})" 
+                        onclick="event.stopPropagation(); switchCardColor('${product.id}', ${idx})" 
                         title="${c.name}"
-                        class="w-4 h-4 rounded-full border border-wireframe hover:scale-125 transition-transform relative z-10"
-                        style="background-color: ${c.hex};"
-                      ></button>
+                        class="w-7 h-8 border border-wireframe hover:border-lime overflow-hidden flex-shrink-0 transition ${idx === 0 ? 'border-lime' : ''}"
+                        data-card-thumb="${product.id}-${idx}"
+                      >
+                        <img src="${c.image}" alt="" class="w-full h-full object-cover" loading="lazy" />
+                      </button>
                     `).join('')}
                   </div>
-                  <span class="text-[11px] text-zinc-400 font-medium">${product.colors.length} Colors</span>
+                  <span class="text-[11px] text-zinc-400 font-medium whitespace-nowrap">${product.colors.length} Photos</span>
+                  ` : `<span class="text-[11px] text-zinc-500 font-medium uppercase tracking-wide">${product.fit}</span>`}
                 </div>
 
                 <!-- Star Rating -->
@@ -1423,7 +1426,7 @@
       lucide.createIcons();
     }
 
-    // --- 5. Color Swatcher on Grid Card ---
+    // --- 5. Gallery thumbs on grid card + quick view ---
     function switchCardColor(productId, colorIndex) {
       const product = PRODUCTS.find(p => p.id === productId);
       if (!product) return;
@@ -1431,6 +1434,25 @@
       if (imgEl && product.colors[colorIndex]) {
         imgEl.src = product.colors[colorIndex].image;
       }
+      document.querySelectorAll(`[data-card-thumb^="${productId}-"]`).forEach((btn) => {
+        const key = btn.getAttribute('data-card-thumb') || '';
+        const idx = Number(key.slice(productId.length + 1));
+        btn.classList.toggle('border-lime', idx === colorIndex);
+        btn.classList.toggle('border-wireframe', idx !== colorIndex);
+      });
+    }
+
+    function qvSelectGalleryImage(index, imageUrl) {
+      const main = document.getElementById('qv-main-image');
+      if (main) main.src = imageUrl;
+      document.querySelectorAll('.qv-gallery-thumb').forEach((btn, i) => {
+        const active = i === index;
+        btn.classList.toggle('border-lime', active);
+        btn.classList.toggle('ring-1', active);
+        btn.classList.toggle('ring-lime', active);
+        btn.classList.toggle('border-wireframe', !active);
+        btn.setAttribute('aria-current', active ? 'true' : 'false');
+      });
     }
 
     // --- 6. Quick Add to Cart & Drawer Management ---
@@ -1695,11 +1717,29 @@
         </button>
 
         <div class="grid grid-cols-1 md:grid-cols-2">
-          <!-- Left: Big Editorial Image -->
-          <div class="aspect-[4/5] bg-black relative">
-            <img id="qv-main-image" src="${product.colors[0].image}" class="w-full h-full object-cover" />
-            <div class="absolute bottom-3 left-3 bg-canvas/90 border border-wireframe px-2 py-1 text-[11px] font-space font-bold text-white">
-              RAW RUN ARCHIVE // SS25
+          <!-- Left: Flipkart-style gallery -->
+          <div class="bg-black p-3 md:p-4 flex flex-col md:flex-row gap-3">
+            ${product.colors.length > 1 ? `
+            <div class="flex md:flex-col gap-2 order-2 md:order-1 overflow-x-auto md:overflow-y-auto md:max-h-[min(70vh,520px)] shrink-0 md:w-[4.5rem] pb-1 md:pb-0" role="tablist" aria-label="Product photos">
+              ${product.colors.map((c, i) => `
+                <button
+                  type="button"
+                  role="tab"
+                  aria-label="${c.name}"
+                  aria-current="${i === 0 ? 'true' : 'false'}"
+                  class="qv-gallery-thumb w-14 h-[4.25rem] md:w-full md:h-[4.5rem] border flex-shrink-0 overflow-hidden transition ${i === 0 ? 'border-lime ring-1 ring-lime' : 'border-wireframe'}"
+                  onclick="qvSelectGalleryImage(${i}, '${c.image.replace(/'/g, "\\'")}')"
+                >
+                  <img src="${c.image}" alt="${c.name}" class="w-full h-full object-cover" />
+                </button>
+              `).join('')}
+            </div>
+            ` : ''}
+            <div class="relative flex-1 aspect-[4/5] bg-black order-1 md:order-2 min-h-[280px]">
+              <img id="qv-main-image" src="${product.colors[0].image}" alt="${product.title}" class="w-full h-full object-cover" />
+              <div class="absolute bottom-3 left-3 bg-canvas/90 border border-wireframe px-2 py-1 text-[11px] font-space font-bold text-white">
+                ${product.colors.length > 1 ? `${product.colors.length} PHOTOS` : 'RAW RUN ARCHIVE // SS25'}
+              </div>
             </div>
           </div>
 
@@ -1722,21 +1762,19 @@
                 <span class="font-space text-xs text-lime font-bold">SAVING ₹${product.originalPrice - product.price} INSTANTLY</span>
               </div>
 
-              <!-- Color Chooser -->
-              <div class="space-y-2 mb-4">
-                <label class="text-[11px] font-space text-zinc-400 font-bold uppercase">SELECT SHADE:</label>
-                <div class="flex items-center gap-2">
+              ${product.colors.length > 1 ? `
+              <div class="space-y-2 mb-4 md:hidden">
+                <label class="text-[11px] font-space text-zinc-400 font-bold uppercase">Tap a photo:</label>
+                <div class="flex gap-2 overflow-x-auto pb-1">
                   ${product.colors.map((c, i) => `
-                    <button 
-                      onclick="document.getElementById('qv-main-image').src='${c.image}';" 
-                      class="px-2.5 py-1 border border-wireframe bg-canvas text-xs font-space font-bold text-white hover:border-lime flex items-center gap-1.5"
-                    >
-                      <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${c.hex}"></span>
-                      <span>${c.name}</span>
+                    <button type="button" onclick="qvSelectGalleryImage(${i}, '${c.image.replace(/'/g, "\\'")}')"
+                      class="qv-gallery-thumb flex-shrink-0 w-12 h-14 border border-wireframe overflow-hidden ${i === 0 ? 'border-lime' : ''}">
+                      <img src="${c.image}" alt="${c.name}" class="w-full h-full object-cover" />
                     </button>
                   `).join('')}
                 </div>
               </div>
+              ` : ''}
 
               <!-- Sizing Selector Chips -->
               <div class="space-y-2">

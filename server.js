@@ -217,6 +217,8 @@ function validateProductInput(body, { partial } = {}) {
   if (body.colors !== undefined) {
     if (!Array.isArray(body.colors) || body.colors.length === 0) {
       errors.push('at least one color with image is required');
+    } else if (body.colors.length > 6) {
+      errors.push('at most 6 product images allowed');
     } else {
       for (const c of body.colors) {
         const imgErr = validateImageUrl(c.image);
