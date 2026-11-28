@@ -226,8 +226,45 @@
       object-fit: cover;
       flex-shrink: 0;
     }
+    .product-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+    #product-grid {
+      width: 100%;
+      min-width: 0;
+    }
+    .product-card-image {
+      width: 100%;
+      max-width: 100%;
+      min-height: 0;
+    }
+    .product-card-image img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
     .product-card:hover {
       box-shadow: 0 0 0 1px rgba(212, 97, 47, 0.35), 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+    .qv-main-image-wrap img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .site-footer {
+      padding-bottom: max(7rem, calc(5.5rem + env(safe-area-inset-bottom, 0px)));
+    }
+    @media (min-width: 768px) {
+      .site-footer {
+        padding-bottom: 2rem;
+      }
     }
     #support-chat-panel.genz-card {
       border-radius: 1rem !important;
@@ -271,23 +308,49 @@
         padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
       }
       main {
-        padding-left: max(1rem, env(safe-area-inset-left));
-        padding-right: max(1rem, env(safe-area-inset-right));
+        padding-left: max(0.75rem, env(safe-area-inset-left));
+        padding-right: max(0.75rem, env(safe-area-inset-right));
       }
       #support-chat-root {
         right: max(0.75rem, env(safe-area-inset-right));
         bottom: max(0.75rem, env(safe-area-inset-bottom));
-        left: max(0.75rem, env(safe-area-inset-left));
-        align-items: stretch;
+        left: auto;
+        width: auto;
+        max-width: calc(100vw - 1.5rem);
+        align-items: flex-end;
       }
       #support-chat-panel {
-        width: 100% !important;
-        max-width: none !important;
+        width: min(100vw - 1.5rem, 380px) !important;
         max-height: min(78vh, 560px);
       }
       #support-chat-fab {
         align-self: flex-end;
-        max-width: 100%;
+        max-width: min(100%, 220px);
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+      }
+      .product-card-image img {
+        object-fit: contain;
+        object-position: center;
+        background: #0a0a0c;
+      }
+      .qv-main-image-wrap img {
+        object-fit: contain;
+        background: #0a0a0c;
+      }
+      #quickview-overlay {
+        padding: 0.5rem;
+        align-items: flex-end;
+      }
+      #quickview-content {
+        max-height: 92vh;
+        border-radius: 0 !important;
+      }
+      .footer-payment-row {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.75rem;
+        padding-bottom: 0.5rem;
       }
       #toast {
         left: 0.75rem;
@@ -551,7 +614,7 @@
     </section>
 
     <!-- ================= PRODUCT CATALOG GRID ================= -->
-    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full min-w-0">
       <!-- Injected via JavaScript with dynamic rendering -->
     </div>
 
@@ -618,11 +681,11 @@
   </main>
 
   <!-- ================= EDITORIAL FOOTER ================= -->
-  <footer class="border-t border-wireframe bg-surface pt-14 pb-8 relative overflow-hidden">
-    <div class="max-w-[1440px] mx-auto px-4 md:px-8">
+  <footer class="site-footer border-t border-wireframe bg-surface pt-10 sm:pt-14 pb-8 relative overflow-hidden">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-4 md:px-8">
       
       <!-- 4 Columns Link Architecture -->
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-8 mb-12">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 mb-10 sm:mb-12">
         
         <div>
           <h6 class="font-space font-bold text-xs uppercase tracking-wider text-white mb-4">// SHOP CATEGORIES</h6>
@@ -647,27 +710,35 @@
           </ul>
         </div>
 
-        <div>
+        <div class="sm:col-span-2 lg:col-span-1">
           <h6 class="font-space font-bold text-xs uppercase tracking-wider text-white mb-4">// HOME BASE</h6>
-          <div class="flex items-center gap-2 mb-3">
-            <img src="/assets/velvetclap-logo.png" alt="" class="w-10 h-10 object-cover genz-logo-ring ring-1 ring-velvet/40" width="40" height="40" />
-            <p class="font-instrument italic text-zinc-400 text-sm leading-tight">Equal style.<br/>Equal comfort.</p>
+          <div class="flex items-center gap-3 mb-4 p-3 border border-wireframe/80 bg-canvas/60">
+            <img src="/assets/velvetclap-logo.png" alt="" class="w-11 h-11 object-cover genz-logo-ring ring-1 ring-velvet/40 shrink-0" width="44" height="44" />
+            <div class="min-w-0">
+              <p class="font-instrument italic text-zinc-300 text-sm leading-tight">Equal style. Equal comfort.</p>
+              <p class="text-[10px] text-zinc-500 font-space uppercase mt-1 tracking-wide">Velvetclap · Dehradun</p>
+            </div>
           </div>
-          <ul class="space-y-2.5 text-xs font-inter text-zinc-400">
-            <li class="flex items-start gap-1.5">
-              <span class="text-clap font-bold">📍</span>
-              <span>Dehradun, Uttarakhand — local dispatch 248001</span>
+          <ul class="space-y-3 text-xs font-inter text-zinc-400 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-clap font-bold shrink-0 mt-0.5">📍</span>
+              <address class="not-italic text-zinc-300">
+                <strong class="text-white font-medium block mb-0.5">Pickup &amp; dispatch</strong>
+                Semwal Complex, Pathribagh Chowk,<br/>
+                Near Indresh Hospital,<br/>
+                Dehradun, Uttarakhand — <span class="text-lime font-space font-bold">248001</span>
+              </address>
             </li>
-            <li class="flex items-start gap-1.5">
-              <span class="text-velvet-light font-bold">📦</span>
-              <span>Pan-India shipping when you order online</span>
+            <li class="flex items-start gap-2">
+              <span class="text-velvet-light font-bold shrink-0">📦</span>
+              <span>Free local delivery in Dehradun · Pan-India shipping on online orders</span>
             </li>
           </ul>
         </div>
       </div>
 
       <!-- Payment Gateways & Copyright Bar -->
-      <div class="pt-8 border-t border-wireframe flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-space">
+      <div class="footer-payment-row pt-8 border-t border-wireframe flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-space">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="px-2 py-1 bg-canvas border border-wireframe text-[10px] text-zinc-300 font-bold">UPI</span>
           <span class="px-2 py-1 bg-canvas border border-wireframe text-[10px] text-zinc-300 font-bold">RUPAY</span>
@@ -682,8 +753,8 @@
       </div>
 
       <!-- Giant Editorial Subculture Watermark -->
-      <div class="select-none pointer-events-none mt-10 -mb-6 text-center overflow-hidden">
-        <span class="font-syne font-black text-4xl sm:text-7xl md:text-9xl text-white/[0.03] tracking-tighter uppercase whitespace-nowrap block">
+      <div class="select-none pointer-events-none mt-8 sm:mt-10 -mb-4 sm:-mb-6 text-center overflow-hidden max-w-full">
+        <span class="font-syne font-black text-3xl sm:text-7xl md:text-9xl text-white/[0.03] tracking-tighter uppercase block break-words sm:whitespace-nowrap">
           VELVET CLAP · DEHRADUN
         </span>
       </div>
@@ -1308,7 +1379,7 @@
         if (product.tagType === 'urgent') tagBadgeClass = 'bg-coral-urgent text-black';
 
         return `
-          <div class="product-card group bg-surface border border-wireframe hover:border-lime transition-all duration-200 relative flex flex-col" data-id="${product.id}">
+          <div class="product-card group bg-surface border border-wireframe hover:border-lime transition-all duration-200 relative flex flex-col w-full max-w-full min-w-0" data-id="${product.id}">
             
             <!-- Top Badges Row -->
             <div class="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1.5 items-start pointer-events-none">
@@ -1330,13 +1401,14 @@
             </button>
 
             <!-- 4:5 Aspect Ratio Editorial Image Pod -->
-            <div class="relative aspect-[4/5] bg-black overflow-hidden cursor-pointer" onclick="openQuickView('${product.id}')">
+            <div class="product-card-image relative aspect-[4/5] bg-black overflow-hidden cursor-pointer" onclick="openQuickView('${product.id}')">
               <img 
                 id="img-${product.id}"
                 src="${activeColor.image}" 
                 alt="${product.title}" 
-                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                class="w-full h-full max-w-full object-cover object-center md:group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
+                decoding="async"
               />
               
               <!-- Quick Size Overlay (Hover on Desktop) -->
@@ -1735,8 +1807,8 @@
               `).join('')}
             </div>
             ` : ''}
-            <div class="relative flex-1 aspect-[4/5] bg-black order-1 md:order-2 min-h-[280px]">
-              <img id="qv-main-image" src="${product.colors[0].image}" alt="${product.title}" class="w-full h-full object-cover" />
+            <div class="qv-main-image-wrap relative flex-1 w-full min-w-0 aspect-[4/5] bg-black order-1 md:order-2 min-h-[240px] max-h-[70vh] md:max-h-none overflow-hidden">
+              <img id="qv-main-image" src="${product.colors[0].image}" alt="${product.title}" class="w-full h-full max-w-full" />
               <div class="absolute bottom-3 left-3 bg-canvas/90 border border-wireframe px-2 py-1 text-[11px] font-space font-bold text-white">
                 ${product.colors.length > 1 ? `${product.colors.length} PHOTOS` : 'RAW RUN ARCHIVE // SS25'}
               </div>
@@ -1756,10 +1828,10 @@
               <p class="font-inter text-xs text-zinc-400 mt-2 leading-relaxed">${product.details}</p>
 
               <!-- Price Array -->
-              <div class="flex items-baseline gap-3 my-4">
-                <span class="font-space font-bold text-2xl text-white">₹${product.price}</span>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 my-4">
+                <span class="font-space font-bold text-xl sm:text-2xl text-white">₹${product.price}</span>
                 <span class="font-space text-sm text-zinc-500 line-through">₹${product.originalPrice}</span>
-                <span class="font-space text-xs text-lime font-bold">SAVING ₹${product.originalPrice - product.price} INSTANTLY</span>
+                <span class="font-space text-[11px] sm:text-xs text-lime font-bold">SAVING ₹${product.originalPrice - product.price}</span>
               </div>
 
               ${product.colors.length > 1 ? `
