@@ -1,35 +1,5 @@
 [
   {
-    "id": "vc-103",
-    "title": "SKY BLUE \"GT3RS\" MINIMALIST CREWNECK SWEATSHIRT",
-    "subtitle": "GT3RS Minimalist Statement Boxy Sweatshirt",
-    "category": "tees",
-    "fit": "Oversized",
-    "tag": "NEW DROP",
-    "tagType": "lime",
-    "discount": "33% OFF",
-    "price": 999,
-    "originalPrice": 1499,
-    "rating": 4.8,
-    "reviewsCount": 0,
-    "colors": [
-      {
-        "name": "Pastel Sky Blue",
-        "hex": "#262626",
-        "image": "https://i.ibb.co/5gTRKYwK/Whats-App-Image-2026-11-14-at-7-05-41-PM.jpg"
-      }
-    ],
-    "sizes": [
-      "M",
-      "L",
-      "XL"
-    ],
-    "stockLeft": 10,
-    "details": "Fit: Modern Boxy Fit / Regular-Relaxed Cut\nKey Features:\n\nClean, minimal aesthetic featuring a bold centered \"GT3RS\" text print.\n\nRibbed crew collar, hem, and sleeve cuffs to lock in warmth and maintain shape.\n\nSoft brushed fleece inner lining for cozy comfort.\n\nVersatile solid hue that pairs effortlessly with denim or cargo pants.\nIdeal For: Car enthusiasts, casual streetwear, and everyday athletic-casual comfort.",
-    "audience": "unisex",
-    "collection": null
-  },
-  {
     "id": "vc-104",
     "title": "ARTISTIC MULTI-PRINT GRAPHIC \"SICK / NO ART\" STREETWEAR SWEATSHIRT",
     "subtitle": "Abstract Graffiti Art Print Oversized Streetwear Sweatshirt",
