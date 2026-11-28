@@ -1,1 +1,33 @@
-[]
+[
+  {
+    "id": "vc-101",
+    "title": "WOMEN'S DEEP PLUM DOUBLE-BREASTED BELTED COAT",
+    "subtitle": "Elegant Velvet-Touch Winter Coat with a Sophisticated Fit",
+    "category": "jackets",
+    "fit": "Oversized",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "40% OFF",
+    "price": 1500,
+    "originalPrice": 2500,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Default",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/S4fLHCC6/Mint-Green-Belted-Coat-Portrait.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "",
+    "audience": "women",
+    "collection": null
+  }
+]
