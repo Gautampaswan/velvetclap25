@@ -199,5 +199,36 @@
     "details": "Product Description\n\nAdd sophistication to your wardrobe with this elegant Women's Deep Plum Purple Velvet Blazer. Featuring a beautiful plush velvet-like texture, stylish notched lapel collar and a tailored silhouette, this blazer is perfect for creating a classy and fashionable look. The decorative metallic ring buttons add a distinctive premium touch.\n\nProduct Specifications\n\nProduct Type: Women's Blazer\n\nColor: Deep Plum Purple\n\nPattern: Solid\n\nFabric Appearance: Velvet-Like Plush Finish\n\nNeck: Notched Lapel Collar\n\nSleeve Length: Full Sleeves\n\nClosure: Front Button Closure\n\nButton Style: Metallic Ring Design\n\nNumber of Visible Buttons: 2\n\nFit: Regular Tailored Fit\n\nLength: Hip Length\n\nBack Design: Plain Tailored Back\n\nOccasion: Casual, Office, Party & Evening Wear\n\nSeason: Winter & Autumn\n\nGender: Women\n\nStyling Suggestions\n\nPair with blue denim jeans for a smart casual look.\n\nStyle with black trousers for an elegant office outfit.\n\nPair with a fitted top and ankle boots for an evening look.\n\nCare Instructions\n\nFollow the garment's actual wash-care label. Professional dry cleaning is recommended if specified by the manufacturer. Avoid direct ironing on the velvet surface. Store on a hanger to maintain its shape and texture.",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-107",
+    "title": "WOMEN'S CAMEL BROWN SUEDE BLAZER",
+    "subtitle": "Women's Camel Brown Suede Blazer",
+    "category": "jackets",
+    "fit": "Oversized",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "40% OFF",
+    "price": 1500,
+    "originalPrice": 2500,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/zhM5k8y9/Camel-Blazer-Multi-View-Fashion-Showcase.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "1. Product Details\nSpecification\tDetails\nProduct Name\tWomen's Camel Brown Suede Blazer\nBrand\tUnbranded\nProduct Type\tBlazer\nColour\tCamel Brown\nPattern\tSolid\nFabric Appearance\tSuede Finish\nNeck\tNotched Lapel Collar\nSleeve\tFull Sleeves\nClosure\tFront Button\nButton Style\tDecorative Metallic Buttons\nFit\tRegular Fit\nLength\tHip Length\nPockets\tFront Welt-Style Pockets\nOccasion\tCasual, Formal, Party, Office\nSeason\tAutumn / Winter\nStyle\tWestern\nReversible\tNo\nWash Care\tDry Clean Recommended\n\n2. Material & Construction\n- Soft-touch suede-like outer texture.\n- Structured blazer silhouette.\n- Tailored waist detailing.\n- Stylish front panel stitching.\n- Smooth inner lining (visible lining; composition unverified).\n- Elegant metallic button accents.\n3. Styling Suggestions\n- Pair with blue denim for a smart casual look.\n- Wear with black trousers for office styling.\n- Style with a cream or white top.\n- Complete the look with ankle boots or heels.\n4. Size Information\nThe garment label in your photograph shows M.\nSize\tAvailability\nM\tLabel visible\nS, L, XL, XXL\tConfirm availability\n\n5. Product Description\nUpgrade your winter wardrobe with this elegant camel brown women's blazer. Featuring a luxurious suede-like texture, classic lapel collar, stylish metallic buttons and a beautifully tailored silhouette, this blazer delivers a sophisticated look.",
+    "audience": "women",
+    "collection": null
   }
 ]
