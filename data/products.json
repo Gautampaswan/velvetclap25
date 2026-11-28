@@ -91,5 +91,36 @@
     "details": "Key Features\n- Elegant double-breasted design.\n- Adjustable waist belt with buckle.\n- Stylish wide lapel collar.\n- Full sleeves with button detailing on cuffs.\n- Sophisticated solid mint-green colour.\n- Suitable for winter and everyday styling.",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-104",
+    "title": "WOMEN'S DEEP PLUM PURPLE DOUBLE-BREASTED BELTED COAT",
+    "subtitle": "Elegant Winter Coat with Wide Lapel Collar, Double-Breasted Buttons and Adjustable Waist Belt",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "40% OFF",
+    "price": 1500,
+    "originalPrice": 2500,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/MkLBw1fR/Velvet-Clap-Purple-Winter-Coat-Poster.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Features\n- Elegant deep plum purple colour.\n- Stylish wide lapel collar.\n- Double-breasted button design.\n- Adjustable waist belt with buckle.\n- Full sleeves with button-detail cuffs.\n- Sophisticated winter fashion styling.",
+    "audience": "women",
+    "collection": null
   }
 ]
