@@ -116,13 +116,18 @@
             <input name="stockLeft" type="number" min="0" value="10" class="mt-1 w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm" />
           </div>
           <div class="sm:col-span-2">
-            <label class="text-xs text-zinc-400">Color name</label>
-            <input name="colorName" value="Default" class="mt-1 w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm" />
+            <label class="text-xs text-zinc-400">Primary label (shown on storefront swatch)</label>
+            <input name="colorName" value="Front" class="mt-1 w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm" placeholder="e.g. Front, Black, Default" />
           </div>
           <div class="sm:col-span-2">
-            <label class="text-xs text-zinc-400">Image URL * (direct link — must open the photo alone in browser)</label>
-            <input name="image" required placeholder="https://i.ibb.co/xxxx/your-photo.jpg" class="mt-1 w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm" />
-            <p class="text-[11px] text-zinc-500 mt-1">ImgBB: after upload → <strong class="text-zinc-400">Embed codes</strong> → copy <strong class="text-[#D4612F]">Direct link</strong> (starts with <code class="text-zinc-400">i.ibb.co</code>). Do not use <code class="text-zinc-400">ibb.co/…</code> page links.</p>
+            <label class="text-xs text-zinc-400">Main image URL * (direct link — must open the photo alone in browser)</label>
+            <input name="image" required placeholder="https://i.ibb.co/xxxx/front.jpg" class="mt-1 w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs text-zinc-400">Second image (optional)</label>
+            <input name="image2Name" value="Back view" class="mt-1 w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm mb-2" placeholder="Label for 2nd photo (e.g. Back view)" />
+            <input name="image2" placeholder="https://i.ibb.co/xxxx/back.jpg — leave blank for one photo only" class="w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm" />
+            <p class="text-[11px] text-zinc-500 mt-1">Two URLs = customers can switch photos in quick view (like other shops). Both use <strong class="text-[#D4612F]">ImgBB Direct link</strong> (<code class="text-zinc-400">i.ibb.co</code>).</p>
           </div>
           <div class="sm:col-span-2">
             <label class="text-xs text-zinc-400">Details</label>
@@ -403,7 +408,7 @@
           <img src="${p.colors[0]?.image || ''}" alt="" class="w-12 h-14 object-cover bg-black" />
           <div class="flex-1 min-w-0">
             <div class="font-bold text-white truncate">${p.title}</div>
-            <div class="text-[#D4612F] text-xs">₹${p.price} · ${p.id} · ${aud}</div>
+            <div class="text-[#D4612F] text-xs">₹${p.price} · ${p.id} · ${aud}${(p.colors?.length || 0) > 1 ? ' · <span class="text-zinc-400">' + p.colors.length + ' photos</span>' : ''}</div>
             ${shelfBadges ? `<div class="mt-1 flex flex-wrap gap-1">${shelfBadges}</div>` : ''}
           </div>
           <button type="button" data-id="${p.id}" class="btn-del text-xs text-red-400 hover:text-red-300 uppercase font-bold shrink-0">Delete</button>
@@ -489,6 +494,26 @@
       if (imageInput && imageCheck.url !== String(imageInput.value || '').trim()) {
         imageInput.value = imageCheck.url;
       }
+      const image2Raw = String(fd.get('image2') || '').trim();
+      let image2Check = null;
+      if (image2Raw) {
+        image2Check = validateImageField(image2Raw);
+        if (!image2Check.ok) {
+          msg.className = 'text-xs text-red-400';
+          msg.textContent = `Second image: ${image2Check.message}`;
+          return;
+        }
+        const image2Input = form.querySelector('[name="image2"]');
+        if (image2Input && image2Check.url !== image2Raw) {
+          image2Input.value = image2Check.url;
+        }
+      }
+      const primaryName = String(fd.get('colorName') || '').trim() || 'Front';
+      const colors = [{ name: primaryName, hex: '#262626', image: imageCheck.url }];
+      if (image2Check?.ok) {
+        const secondName = String(fd.get('image2Name') || '').trim() || 'Back view';
+        colors.push({ name: secondName, hex: '#262626', image: image2Check.url });
+      }
       const originalPrice = Number(fd.get('originalPrice')) || Math.round(price * 2);
       const discountPct = Math.round((1 - price / originalPrice) * 100);
       const body = {
@@ -504,7 +529,7 @@
         tagType: 'lime',
         sizes: String(fd.get('sizes')).split(',').map((s) => s.trim()).filter(Boolean),
         stockLeft: Number(fd.get('stockLeft')) || 0,
-        colors: [{ name: fd.get('colorName') || 'Default', hex: '#262626', image: imageCheck.url }],
+        colors,
         details: fd.get('details') || '',
         rating: 4.8,
         reviewsCount: 0,
@@ -519,7 +544,8 @@
         msg.textContent = 'Product added — visible on the store now.';
         form.reset();
         form.querySelector('[name="sizes"]').value = 'S, M, L, XL';
-        form.querySelector('[name="colorName"]').value = 'Default';
+        form.querySelector('[name="colorName"]').value = 'Front';
+        form.querySelector('[name="image2Name"]').value = 'Back view';
         form.querySelector('[name="stockLeft"]').value = '10';
         await loadProducts();
       } catch (err) {
