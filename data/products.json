@@ -308,5 +308,36 @@
     "details": "Key Features\n- Premium Fabric: Soft-touch, suede-like wool-blend finish.\n- Elegant Design: Classic notch lapel collar with a sophisticated look.\n- Stylish Detailing: Beautiful gold-tone decorative buttons.\n- Tailored Fit: Structured silhouette for a flattering appearance.\n- Full Sleeves: Long sleeves for a polished winter look.\n- Versatile Styling: Perfect for office wear, parties, casual outings, and winter occasions.\n- Beautiful Color: Trendy orchid purple shade.\n- Comfortable Wear: Smooth inner lining for added comfort.",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-111",
+    "title": "WOMEN'S OLIVE GREEN FUR-HOODED WINTER JACKET",
+    "subtitle": "Stay warm and stylish with a cozy faux-fur hood, premium zip closure and functional pockets.",
+    "category": "new-arrivals",
+    "fit": "Oversized",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "46% OFF",
+    "price": 650,
+    "originalPrice": 1200,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/3Y9Nz7hJ/Olive-Green-Fur-Hooded-Winter-Jacket.png"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stockLeft": 10,
+    "details": "",
+    "audience": "unisex",
+    "collection": null
   }
 ]
