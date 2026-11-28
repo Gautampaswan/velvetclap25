@@ -1,36 +1,5 @@
 [
   {
-    "id": "vc-101",
-    "title": "CLASSIC BLACK & WHITE PLAID OVERSIZED SHACKET / HEAVYWEIGHT OVERSIZED TEE",
-    "subtitle": "Monochrome Plaid Heavyweight Oversized Shacket",
-    "category": "tees",
-    "fit": "Oversized",
-    "tag": "NEW DROP",
-    "tagType": "lime",
-    "discount": "38% OFF",
-    "price": 999,
-    "originalPrice": 1599,
-    "rating": 4.8,
-    "reviewsCount": 0,
-    "colors": [
-      {
-        "name": "Black, White, & Grey Plaid",
-        "hex": "#262626",
-        "image": "https://i.ibb.co/CKHQSsjJ/Whats-App-Image-2026-11-14-at-7-09-41-PM.jpg"
-      }
-    ],
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "stockLeft": 10,
-    "details": "Classic button-down front with a classic structured collar.\n\nDual button-flap chest pockets for a utility-inspired aesthetic.\n\nPremium heavyweight waffle-textured/flannel fabric blend ideal for layering.\n\nLong sleeves with buttoned cuffs and curved hemline.",
-    "audience": "unisex",
-    "collection": null
-  },
-  {
     "id": "vc-102",
     "title": "MAROON & WHITE COLORBLOCKED TYPOGRAPHIC CREWNECK",
     "subtitle": "Drawing Arts\" Typography Colorblocked Boxy Sweatshirt",
