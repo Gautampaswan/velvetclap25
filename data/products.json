@@ -215,5 +215,36 @@
     "details": "Key Highlights\n- Elegant camel brown colour\n- Stylish lapel collar\n- Decorative metallic buttons\n- Smart tailored design\n- Suitable for office and party wear",
     "audience": "women",
     "collection": null
+  },
+  {
+    "id": "vc-108",
+    "title": "WOMEN'S BLACK VELVET BLAZER",
+    "subtitle": "Elegant Blazer with Notched Lapel, Front Button Closure and Full Sleeves for a Sophisticated Look.",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "46% OFF",
+    "price": 1500,
+    "originalPrice": 2800,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/sd4v6fvw/Black-Velvet-Blazer-Product-Poster.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 5,
+    "details": "Key Highlights\n- Premium velvet-look texture\n- Elegant decorative buttons\n- Stylish lapel collar\n- Smart tailored appearance\n- Suitable for office and party wear",
+    "audience": "women",
+    "collection": null
   }
 ]
