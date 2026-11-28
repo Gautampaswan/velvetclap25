@@ -32,8 +32,8 @@
         <span id="product-count" class="text-sm text-zinc-400"></span>
         <span id="orders-badge" class="text-sm text-[#D4612F] font-bold"></span>
         <button id="btn-export" class="text-xs border border-zinc-600 px-3 py-1.5 hover:border-[#D4612F] uppercase font-bold">Export catalog JSON</button>
-        <p class="w-full text-[11px] text-zinc-500 border border-zinc-800 bg-[#0B0B0D] px-3 py-2 leading-relaxed">
-          <strong class="text-zinc-300">Catalog = admin only.</strong> The shop shows products from this catalog. After adds or deletes, click <strong class="text-[#D4612F]">Export catalog JSON</strong> and commit <code class="text-zinc-400">data/products.json</code> to GitHub — otherwise a Render redeploy can bring back old demo items or wipe changes.
+        <p id="catalog-sync-banner" class="w-full text-[11px] text-zinc-500 border border-zinc-800 bg-[#0B0B0D] px-3 py-2 leading-relaxed">
+          <strong class="text-zinc-300">Catalog backup.</strong> With <strong class="text-zinc-400">GitHub auto-sync</strong> on Render, new products save to GitHub automatically. Otherwise use <strong class="text-[#D4612F]">Export catalog JSON</strong> and commit <code class="text-zinc-400">data/products.json</code>.
         </p>
         <button id="btn-logout" class="text-xs text-zinc-500 hover:text-white ml-auto">Log out</button>
       </div>
@@ -391,7 +391,32 @@
       });
     }
 
+    async function loadCatalogSyncStatus() {
+      const el = document.getElementById('catalog-sync-banner');
+      if (!el) return;
+      try {
+        const s = await api('/api/admin/catalog/sync-status');
+        if (s.enabled) {
+          el.className =
+            'w-full text-[11px] text-lime-300 border border-lime-900/50 bg-lime-950/20 px-3 py-2 leading-relaxed';
+          const last =
+            s.at && s.ok
+              ? ` Last sync OK ${new Date(s.at).toLocaleString('en-IN')}.`
+              : s.at && s.ok === false
+                ? ` Last sync failed: ${s.message}`
+                : '';
+          el.innerHTML = `<strong class="text-lime-200">GitHub auto-sync ON.</strong> Add/delete products → catalog pushes to GitHub in the background (may trigger Render redeploy).${last} Manual <strong>Export</strong> still works as backup.`;
+        } else {
+          el.innerHTML =
+            '<strong class="text-zinc-300">Manual backup.</strong> Set <code class="text-zinc-400">GITHUB_TOKEN</code> + owner/repo on Render for auto-sync. Until then: <strong class="text-[#D4612F]">Export catalog JSON</strong> → commit <code class="text-zinc-400">data/products.json</code>.';
+        }
+      } catch (_) {
+        /* keep default */
+      }
+    }
+
     async function loadProducts() {
+      await loadCatalogSyncStatus();
       const data = await api('/api/admin/products');
       document.getElementById('product-count').textContent = `${data.products.length} products in catalog`;
       const ul = document.getElementById('product-list');
@@ -539,9 +564,13 @@
       submitBtn.textContent = 'Adding…';
       msg.textContent = '';
       try {
-        await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
+        const created = await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
         msg.className = 'text-xs text-[#D4612F]';
-        msg.textContent = 'Product added — visible on the store now.';
+        msg.textContent = created.catalogSync?.queued
+          ? 'Product added on store. GitHub backup queued (~1 min).'
+          : created.catalogSync?.hint
+            ? `Product added. ${created.catalogSync.hint}`
+            : 'Product added — visible on the store now.';
         form.reset();
         form.querySelector('[name="sizes"]').value = 'S, M, L, XL';
         form.querySelector('[name="colorName"]').value = 'Front';

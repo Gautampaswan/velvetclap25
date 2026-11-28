@@ -122,8 +122,12 @@ function loadProductsRaw() {
   return JSON.parse(fs.readFileSync(productsPath, 'utf8'));
 }
 
+const { queueCatalogGitHubSync, getLastCatalogSync, catalogSyncEnabled } = require('./lib/githubCatalogSync');
+
 function saveProductsRaw(list) {
-  fs.writeFileSync(productsPath, JSON.stringify(list, null, 2), 'utf8');
+  const json = JSON.stringify(list, null, 2);
+  fs.writeFileSync(productsPath, json, 'utf8');
+  queueCatalogGitHubSync(json);
 }
 
 let products = loadProductsRaw();
@@ -814,7 +818,13 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
 
   products.push(product);
   saveProductsRaw(products);
-  res.status(201).json({ ok: true, product: withOptimizedImages(product) });
+  res.status(201).json({
+    ok: true,
+    product: withOptimizedImages(product),
+    catalogSync: catalogSyncEnabled()
+      ? { queued: true, hint: 'Catalog will push to GitHub in the background (triggers Render deploy if connected).' }
+      : { enabled: false, hint: 'Set GITHUB_TOKEN + GITHUB_OWNER + GITHUB_REPO to auto-backup catalog to GitHub.' },
+  });
 });
 
 app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
@@ -825,7 +835,15 @@ app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
     return res.status(404).json({ error: 'Product not found' });
   }
   saveProductsRaw(products);
-  res.json({ ok: true, removed: req.params.id });
+  res.json({
+    ok: true,
+    removed: req.params.id,
+    catalogSync: catalogSyncEnabled() ? { queued: true } : { enabled: false },
+  });
+});
+
+app.get('/api/admin/catalog/sync-status', requireAdmin, (_req, res) => {
+  res.json(getLastCatalogSync());
 });
 
 const FULFILLMENT_STATUSES = ['cod_confirmed', 'paid', 'demo_confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
