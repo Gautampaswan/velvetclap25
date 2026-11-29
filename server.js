@@ -15,6 +15,9 @@ const {
 } = require('./lib/email');
 const { normalizeAudience, matchesProductSearch } = require('./lib/catalogSearch');
 const { buildSupportReply, getSupportContacts } = require('./lib/supportBot');
+const { csvToRecords, recordToAdminBody, getCsvTemplate } = require('./lib/csvCatalogImport');
+
+const CSV_IMPORT_MAX_ROWS = 150;
 
 const orderSmsEnabled = () => process.env.ORDER_SMS !== 'false';
 const orderEmailShopEnabled = () => process.env.ORDER_EMAIL_SHOP !== 'false';
@@ -776,6 +779,79 @@ app.get('/api/admin/products/export', requireAdmin, (_req, res) => {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Content-Disposition', 'attachment; filename="products.json"');
   res.send(JSON.stringify(products, null, 2));
+});
+
+app.get('/api/admin/products/csv-template', requireAdmin, (_req, res) => {
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="velvetclap-products-template.csv"');
+  res.send(getCsvTemplate());
+});
+
+app.post('/api/admin/products/import-csv', requireAdmin, async (req, res) => {
+  reloadProducts();
+  const csv = String(req.body?.csv || '').trim();
+  const dryRun = Boolean(req.body?.dryRun);
+  if (!csv) return res.status(400).json({ error: 'CSV text is required in body.csv' });
+
+  const parsed = csvToRecords(csv);
+  if (parsed.errors?.length) {
+    return res.status(400).json({ ok: false, errors: parsed.errors, unknownHeaders: parsed.unknownHeaders });
+  }
+  if (parsed.records.length > CSV_IMPORT_MAX_ROWS) {
+    return res.status(400).json({
+      error: `Too many rows (${parsed.records.length}). Maximum ${CSV_IMPORT_MAX_ROWS} products per import.`,
+    });
+  }
+
+  const rowResults = [];
+  let added = 0;
+  for (const rec of parsed.records) {
+    const body = recordToAdminBody(rec.fields);
+    const validationErrors = validateProductInput(body);
+    if (validationErrors.length) {
+      rowResults.push({ row: rec.rowNumber, ok: false, error: validationErrors.join('; ') });
+      continue;
+    }
+    const product = applyAdminProductBody(body);
+    if (products.some((p) => p.id === product.id)) {
+      rowResults.push({ row: rec.rowNumber, ok: false, error: `Product id ${product.id} already exists` });
+      continue;
+    }
+    if (!dryRun) products.push(product);
+    added += 1;
+    rowResults.push({
+      row: rec.rowNumber,
+      ok: true,
+      id: product.id,
+      title: product.title,
+      dryRun,
+    });
+  }
+
+  let catalogSync = { enabled: false, skipped: true };
+  if (!dryRun && added > 0) {
+    const catalogJson = saveProductsRaw(products);
+    catalogSync = await runCatalogGitHubSync(catalogJson);
+  }
+
+  const failed = rowResults.filter((r) => !r.ok);
+  res.json({
+    ok: failed.length === 0 || added > 0,
+    dryRun,
+    totalRows: parsed.records.length,
+    imported: added,
+    failed: failed.length,
+    unknownHeaders: parsed.unknownHeaders,
+    rows: rowResults,
+    catalogSync: catalogSync.enabled
+      ? catalogSync
+      : {
+          enabled: false,
+          hint: dryRun
+            ? 'Preview only — no products saved.'
+            : 'Set GITHUB_TOKEN on Render for auto-sync after import.',
+        },
+  });
 });
 
 app.post('/api/admin/products', requireAdmin, async (req, res) => {

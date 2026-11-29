@@ -46,6 +46,32 @@
         <ul id="order-list" class="space-y-3 text-sm max-h-96 overflow-y-auto"></ul>
       </section>
 
+      <section class="border border-zinc-700 p-6 bg-[#121215] space-y-4">
+        <h2 class="font-bold text-white uppercase text-sm">Bulk import (Excel / CSV)</h2>
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          Fill products in <strong class="text-zinc-300">Excel</strong> or Google Sheets using our template, then
+          <strong class="text-zinc-300">Save As → CSV UTF-8</strong> and upload here. Manual add/edit below still works.
+        </p>
+        <ol class="text-[11px] text-zinc-500 list-decimal pl-4 space-y-1">
+          <li>Download template → open in Excel</li>
+          <li>One row per product (keep header row). Use direct <code class="text-zinc-400">i.ibb.co</code> links in photo columns</li>
+          <li>Save as <strong class="text-zinc-400">CSV (Comma delimited)</strong></li>
+          <li>Preview, then Import</li>
+        </ol>
+        <div class="flex flex-wrap gap-2 items-center">
+          <button type="button" id="btn-download-csv-template" class="text-xs border border-zinc-600 px-3 py-1.5 hover:border-[#D4612F] uppercase font-bold text-zinc-200">Download CSV template</button>
+          <label class="text-xs text-zinc-400 flex items-center gap-2 cursor-pointer border border-dashed border-zinc-600 px-3 py-1.5 hover:border-lime-400">
+            <span id="csv-file-label">Choose CSV file…</span>
+            <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" />
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-csv-preview" class="text-xs border border-zinc-600 px-3 py-1.5 hover:border-white uppercase font-bold text-zinc-300 disabled:opacity-40" disabled>Preview import</button>
+          <button type="button" id="btn-csv-import" class="text-xs bg-[#D4612F] text-white px-4 py-1.5 uppercase font-bold hover:bg-[#E87744] disabled:opacity-40" disabled>Import all products</button>
+        </div>
+        <pre id="csv-import-result" class="hidden text-[11px] text-zinc-300 border border-zinc-800 bg-[#0B0B0D] p-3 max-h-48 overflow-y-auto whitespace-pre-wrap"></pre>
+      </section>
+
       <form id="add-form" class="border border-zinc-700 p-6 bg-[#121215] space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 id="product-form-title" class="font-bold text-white uppercase text-sm">Add product</h2>
@@ -59,7 +85,7 @@
             <li>Last <strong class="text-zinc-400">category / audience / fit / sizes</strong> are remembered after each add.</li>
             <li>Start with <strong class="text-zinc-400">one photo</strong>; add photos 2–4 later via <strong class="text-zinc-400">Edit</strong>.</li>
             <li>Upload all images on <a href="https://imgbb.com" target="_blank" rel="noopener" class="text-[#D4612F] hover:underline">ImgBB</a> first, then paste <code class="text-zinc-400">i.ibb.co</code> links in one pass.</li>
-            <li>Many SKUs at once: <strong class="text-zinc-400">Export catalog JSON</strong> → edit in a sheet → commit <code class="text-zinc-400">data/products.json</code> (or ask for CSV import).</li>
+            <li>Many SKUs at once: use <strong class="text-zinc-400">Bulk import CSV</strong> below (Excel → Save As CSV).</li>
           </ul>
         </details>
         <div class="grid sm:grid-cols-2 gap-4">
@@ -670,6 +696,96 @@
       a.href = URL.createObjectURL(blob);
       a.download = 'products.json';
       a.click();
+    });
+
+    let csvTextCache = '';
+
+    function setCsvImportButtons(enabled) {
+      document.getElementById('btn-csv-preview').disabled = !enabled;
+      document.getElementById('btn-csv-import').disabled = !enabled;
+    }
+
+    function showCsvImportResult(lines) {
+      const el = document.getElementById('csv-import-result');
+      el.textContent = lines.join('\n');
+      el.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-download-csv-template').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/admin/products/csv-template', { headers: headers() });
+        if (!res.ok) throw new Error('Could not download template');
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'velvetclap-products-template.csv';
+        a.click();
+      } catch (e) {
+        alert(e.message);
+      }
+    });
+
+    document.getElementById('csv-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        csvTextCache = await file.text();
+        document.getElementById('csv-file-label').textContent = file.name;
+        setCsvImportButtons(true);
+        document.getElementById('csv-import-result').classList.add('hidden');
+      } catch (err) {
+        alert('Could not read file: ' + err.message);
+      }
+    });
+
+    async function runCsvImport(dryRun) {
+      if (!csvTextCache) {
+        alert('Choose a CSV file first.');
+        return;
+      }
+      const previewBtn = document.getElementById('btn-csv-preview');
+      const importBtn = document.getElementById('btn-csv-import');
+      previewBtn.disabled = true;
+      importBtn.disabled = true;
+      try {
+        const result = await api('/api/admin/products/import-csv', {
+          method: 'POST',
+          body: JSON.stringify({ csv: csvTextCache, dryRun }),
+        });
+        const lines = [];
+        if (result.unknownHeaders?.length) {
+          lines.push(`Note: ignored unknown columns: ${result.unknownHeaders.join(', ')}`);
+        }
+        lines.push(
+          dryRun
+            ? `Preview: ${result.totalRows} row(s) — ${result.imported} would import, ${result.failed} error(s).`
+            : `Imported ${result.imported} product(s). Failed: ${result.failed}.`
+        );
+        for (const row of result.rows || []) {
+          if (row.ok) {
+            lines.push(`Row ${row.row}: OK → ${row.id} ${row.title || ''}`);
+          } else {
+            lines.push(`Row ${row.row}: ERROR — ${row.error}`);
+          }
+        }
+        if (result.catalogSync?.ok) {
+          lines.push('GitHub catalog synced.');
+        } else if (!dryRun && result.imported > 0 && result.catalogSync?.message) {
+          lines.push(`GitHub sync: ${result.catalogSync.message}`);
+        }
+        showCsvImportResult(lines);
+        if (!dryRun && result.imported > 0) await loadProducts();
+      } catch (err) {
+        showCsvImportResult([err.message]);
+      } finally {
+        setCsvImportButtons(Boolean(csvTextCache));
+      }
+    }
+
+    document.getElementById('btn-csv-preview').addEventListener('click', () => runCsvImport(true));
+    document.getElementById('btn-csv-import').addEventListener('click', async () => {
+      if (!confirm('Import all valid rows from this CSV into the live catalog?')) return;
+      await runCsvImport(false);
     });
 
     function normalizeImageUrlInput(raw) {
