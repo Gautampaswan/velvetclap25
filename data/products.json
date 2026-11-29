@@ -399,5 +399,35 @@
     "details": "",
     "audience": "men",
     "collection": null
+  },
+  {
+    "id": "vc-114",
+    "title": "LEXCOT MEN'S GREY & BLACK COLORBLOCK WINDBREAKER JACKET",
+    "subtitle": "Upgrade your everyday style with a modern two-tone jacket featuring a sleek stand collar, full-zip closure and a comfortable fit.",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "60% OFF",
+    "price": 1199,
+    "originalPrice": 3000,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/HjkYT8s/LEXCOT-Gray-Black-Utility-Jacket-Infographic.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Features\n- Premium Design: Stylish grey and black colorblock pattern.\n- Lightweight Fabric: Comfortable polyester outerwear.\n- Stand Collar: Modern high-neck design.\n- Full-Zip Closure: Convenient front zipper.\n- Functional Pockets: Two practical side pockets.\n- Comfortable Fit: Full sleeves with elasticated cuffs.\n- Elasticated Hem: Secure and comfortable fit.\n- Versatile Style: Suitable for casual outings, travel and outdoor wear.",
+    "audience": "men",
+    "collection": null
   }
 ]
