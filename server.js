@@ -692,10 +692,21 @@ app.get('/api/storefront/nav', (_req, res) => {
   res.json({ tabs: navTabs, categories, ids: NAV_TAB_IDS });
 });
 
+function maskEmailForHealth(raw) {
+  const e = String(raw || '').trim().toLowerCase();
+  const at = e.indexOf('@');
+  if (at < 2) return e ? 'set' : null;
+  return `${e.slice(0, 3)}***${e.slice(at)}`;
+}
+
 app.get('/api/health', (_req, res) => {
   const sync = getLastCatalogSync();
   const emailProvider = getEmailProvider();
   const smtpVerify = getLastSmtpVerify();
+  const gmailUser = String(process.env.GMAIL_USER || process.env.SMTP_USER || '').trim();
+  const appPassLen = String(process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '')
+    .replace(/\s+/g, '')
+    .length;
   res.json({
     ok: true,
     service: 'velvetclap25',
@@ -705,6 +716,13 @@ app.get('/api/health', (_req, res) => {
       provider: emailProvider,
       smtpVerifyOk: smtpVerify.ok,
       smtpVerifyError: smtpVerify.ok === false ? smtpVerify.error : undefined,
+      gmailUserMasked: maskEmailForHealth(gmailUser),
+      appPasswordLength: appPassLen || null,
+      appPasswordLengthOk: appPassLen === 16,
+      fixHint:
+        smtpVerify.ok === false
+          ? 'BadCredentials: create a new Google App Password for the same account as GMAIL_USER (16 chars, not your login password), update Render, Manual Deploy.'
+          : undefined,
     },
     catalog: {
       githubSyncConfigured: catalogSyncEnabled(),
