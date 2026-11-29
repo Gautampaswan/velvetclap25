@@ -207,17 +207,24 @@
     #ship-details summary::-webkit-details-marker {
       display: none;
     }
-    .nav-tab-active {
-      color: #E87744 !important;
-      text-shadow: 0 0 24px rgba(212, 97, 47, 0.35);
-    }
     .nav-tab-promo {
       border: 1px solid transparent;
+      opacity: 0.92;
+    }
+    .nav-tab-promo:hover {
+      opacity: 1;
     }
     .nav-tab-promo.nav-tab-active {
-      color: inherit !important;
-      text-shadow: none;
+      opacity: 1;
       box-shadow: 0 0 0 2px #fff;
+    }
+    .nav-tab-promo.nav-tab-clap.nav-tab-active {
+      background-color: #E87744 !important;
+      color: #08090F !important;
+    }
+    .nav-tab-promo.nav-tab-velvet.nav-tab-active {
+      background-color: #6B7FA3 !important;
+      color: #fff !important;
     }
     .nav-tab-thumb {
       border-radius: 9999px !important;
@@ -461,18 +468,28 @@
 
     <!-- Category Sub-Navigation -->
     <nav class="border-t border-wireframe bg-surface/80 overflow-x-auto no-scrollbar touch-pan-x">
-      <div class="max-w-[1440px] mx-auto px-3 sm:px-4 md:px-8 mobile-h-scroll gap-1 sm:gap-2 text-[10px] sm:text-[11px] md:text-xs font-space font-bold tracking-wide sm:tracking-wider uppercase py-1.5">
-        <button type="button" data-nav="drops" class="nav-tab shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-2 text-zinc-400 hover:text-white transition nav-tab-active">DROPS</button>
-        <button type="button" data-nav="men" class="nav-tab shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-2 text-zinc-400 hover:text-white transition">MEN</button>
-        <button type="button" data-nav="women" class="nav-tab shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-2 text-zinc-400 hover:text-white transition">WOMEN</button>
-        <button type="button" data-nav="oversized" class="nav-tab shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-2 text-zinc-400 hover:text-white transition"><span class="sm:hidden">OVERSIZED</span><span class="hidden sm:inline">OVERSIZED TEES</span></button>
-        <button type="button" data-nav="cargos" class="nav-tab shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-2 text-zinc-400 hover:text-white transition"><span class="sm:hidden">CARGOS</span><span class="hidden sm:inline">CARGOS & DENIM</span></button>
-        <button type="button" data-nav="collabs" class="nav-tab shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-2 text-zinc-400 hover:text-white transition">COLLABS</button>
-        <button type="button" data-nav="genz" class="nav-tab nav-tab-promo shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-lime text-black font-extrabold hover:bg-white transition flex items-center gap-1.5">
-          <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb" width="28" height="28" />
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-4 md:px-8 mobile-h-scroll gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] md:text-xs font-space font-extrabold tracking-wide sm:tracking-wider uppercase py-2">
+        <button type="button" data-nav="drops" class="nav-tab nav-tab-promo nav-tab-clap shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-lime text-black hover:bg-white transition flex items-center gap-1.5 nav-tab-active">
+          <img src="/assets/velvetclap-logo.png" alt="" class="nav-tab-thumb ring-1 ring-black/20" width="28" height="28" />
+          <span>DROPS</span>
+        </button>
+        <button type="button" data-nav="men" class="nav-tab nav-tab-promo nav-tab-velvet shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-velvet text-white hover:bg-velvet-light transition flex items-center gap-1.5">
+          <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb ring-1 ring-white/30" width="28" height="28" />
+          <span>MEN</span>
+        </button>
+        <button type="button" data-nav="women" class="nav-tab nav-tab-promo nav-tab-clap shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-lime text-black hover:bg-white transition flex items-center gap-1.5">
+          <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb ring-1 ring-black/20" width="28" height="28" />
+          <span>WOMEN</span>
+        </button>
+        <button type="button" data-nav="oversized" class="nav-tab nav-tab-promo nav-tab-velvet shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-velvet text-white hover:bg-velvet-light transition flex items-center gap-1.5">
+          <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb ring-1 ring-white/30" width="28" height="28" />
+          <span class="hidden sm:inline">OVERSIZED TEES</span><span class="sm:hidden">OVERSIZED</span>
+        </button>
+        <button type="button" data-nav="genz" class="nav-tab nav-tab-promo nav-tab-clap shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-lime text-black hover:bg-white transition flex items-center gap-1.5">
+          <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb ring-1 ring-black/20" width="28" height="28" />
           <span class="hidden sm:inline">GENZ STYLE</span><span class="sm:hidden">GENZ</span>
         </button>
-        <button type="button" data-nav="weekend" class="nav-tab nav-tab-promo shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-velvet text-white font-extrabold hover:bg-velvet-light transition flex items-center gap-1.5">
+        <button type="button" data-nav="weekend" class="nav-tab nav-tab-promo nav-tab-velvet shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-velvet text-white hover:bg-velvet-light transition flex items-center gap-1.5">
           <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb ring-1 ring-white/30" width="28" height="28" />
           <span class="hidden sm:inline">WEEKEND SALE</span><span class="sm:hidden">WEEKEND</span>
         </button>
