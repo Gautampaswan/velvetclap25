@@ -460,5 +460,36 @@
     "details": "Key Features\n- Premium Colorblock Design: Stylish cream and forest green combination.\n- Modern Stand Collar: Adds a clean, contemporary look.\n- Full-Zip Closure: Easy-to-use front zipper.\n- Functional Side Pockets: Convenient storage for everyday essentials.\n- Elasticated Hem: Provides a secure and comfortable fit.\n- Full Sleeves: Designed for everyday comfort.\n- Adjustable Cuffs: Button-adjustable sleeve cuffs.\n- Lightweight Outerwear: Suitable for casual outings, travel and layering.",
     "audience": "men",
     "collection": null
+  },
+  {
+    "id": "vc-116",
+    "title": "LEXCOT MEN'S CREAM & BLACK COLORBLOCK WINDBREAKER JACKET",
+    "subtitle": "Upgrade your everyday style with this modern cream and black colorblock jacket. Featuring a sleek stand collar, full-front zipper and comfortable design, it's perfect for casual outings, travel and everyday wear.",
+    "category": "windcheater",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "50% OFF",
+    "price": 899,
+    "originalPrice": 1800,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/gMgQ8Ycf/LEXCOT-Cream-and-Black-Windbreaker-Poster.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Features\n- Stylish Colorblock Design: Premium-looking cream and black combination.\n- Stand Collar: Modern and smart appearance.\n- Full-Zip Closure: Convenient front zipper.\n- Functional Side Pockets: Space for everyday essentials.\n- Elasticated Hem: Comfortable and secure fit.\n- Adjustable Cuffs: Button-adjustable sleeve openings.\n- Full Sleeves: Classic everyday styling.\n- Versatile Styling: Suitable for casual wear and travel.",
+    "audience": "men",
+    "collection": null
   }
 ]
