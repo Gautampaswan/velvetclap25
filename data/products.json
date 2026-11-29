@@ -429,5 +429,36 @@
     "details": "Key Features\n- Premium Design: Stylish grey and black colorblock pattern.\n- Lightweight Fabric: Comfortable polyester outerwear.\n- Stand Collar: Modern high-neck design.\n- Full-Zip Closure: Convenient front zipper.\n- Functional Pockets: Two practical side pockets.\n- Comfortable Fit: Full sleeves with elasticated cuffs.\n- Elasticated Hem: Secure and comfortable fit.\n- Versatile Style: Suitable for casual outings, travel and outdoor wear.",
     "audience": "men",
     "collection": null
+  },
+  {
+    "id": "vc-115",
+    "title": "LEXCOT MEN'S CREAM & FOREST GREEN COLORBLOCK JACKET",
+    "subtitle": "Make a statement with modern colorblocking. This stylish men's jacket combines a cream and forest green design with a sleek stand collar, full-zip closure and a comfortable everyday fit.",
+    "category": "windcheater",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "47% OFF",
+    "price": 899,
+    "originalPrice": 1700,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/KzG00ffC/LEXCOT-Colourblock-Windbreaker-Jacket.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stockLeft": 10,
+    "details": "Key Features\n- Premium Colorblock Design: Stylish cream and forest green combination.\n- Modern Stand Collar: Adds a clean, contemporary look.\n- Full-Zip Closure: Easy-to-use front zipper.\n- Functional Side Pockets: Convenient storage for everyday essentials.\n- Elasticated Hem: Provides a secure and comfortable fit.\n- Full Sleeves: Designed for everyday comfort.\n- Adjustable Cuffs: Button-adjustable sleeve cuffs.\n- Lightweight Outerwear: Suitable for casual outings, travel and layering.",
+    "audience": "men",
+    "collection": null
   }
 ]
