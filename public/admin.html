@@ -51,7 +51,17 @@
           <h2 id="product-form-title" class="font-bold text-white uppercase text-sm">Add product</h2>
           <button type="button" id="btn-cancel-edit" class="hidden text-xs text-zinc-400 hover:text-white uppercase font-bold border border-zinc-600 px-2 py-1">Cancel edit</button>
         </div>
-        <p id="edit-product-hint" class="hidden text-[11px] text-lime-300 border border-lime-900/40 bg-lime-950/20 px-2 py-1.5">Editing an existing SKU — photos, price, stock, and category will update on save.</p>
+        <p id="edit-product-hint" class="hidden text-[11px] text-lime-300 border border-lime-900/40 bg-lime-950/20 px-2 py-1.5"></p>
+        <details class="text-[11px] text-zinc-500 border border-zinc-800 bg-[#0B0B0D] px-3 py-2">
+          <summary class="cursor-pointer text-zinc-300 font-bold uppercase">Faster catalog entry — tips</summary>
+          <ul class="mt-2 space-y-1 list-disc pl-4">
+            <li><strong class="text-zinc-400">Duplicate</strong> copies category, fit, sizes &amp; details — paste only new title, price &amp; Photo 1.</li>
+            <li>Last <strong class="text-zinc-400">category / audience / fit / sizes</strong> are remembered after each add.</li>
+            <li>Start with <strong class="text-zinc-400">one photo</strong>; add photos 2–4 later via <strong class="text-zinc-400">Edit</strong>.</li>
+            <li>Upload all images on <a href="https://imgbb.com" target="_blank" rel="noopener" class="text-[#D4612F] hover:underline">ImgBB</a> first, then paste <code class="text-zinc-400">i.ibb.co</code> links in one pass.</li>
+            <li>Many SKUs at once: <strong class="text-zinc-400">Export catalog JSON</strong> → edit in a sheet → commit <code class="text-zinc-400">data/products.json</code> (or ask for CSV import).</li>
+          </ul>
+        </details>
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
             <label class="text-xs text-zinc-400">Title *</label>
@@ -164,9 +174,41 @@
   </div>
   <script>
     const STORAGE_KEY = 'vc25_admin_token';
+    const DEFAULTS_KEY = 'vc25_admin_form_defaults';
     let token = sessionStorage.getItem(STORAGE_KEY) || '';
     let catalogProducts = [];
     let editingProductId = null;
+
+    function loadAdminDefaults() {
+      try {
+        return JSON.parse(sessionStorage.getItem(DEFAULTS_KEY) || '{}');
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveAdminDefaults(form) {
+      const fd = new FormData(form);
+      sessionStorage.setItem(
+        DEFAULTS_KEY,
+        JSON.stringify({
+          category: fd.get('category'),
+          audience: fd.get('audience'),
+          fit: fd.get('fit'),
+          sizes: fd.get('sizes'),
+          stockLeft: fd.get('stockLeft'),
+        })
+      );
+    }
+
+    function applyAdminDefaults(form) {
+      const d = loadAdminDefaults();
+      if (d.category) form.querySelector('[name="category"]').value = d.category;
+      if (d.audience) form.querySelector('[name="audience"]').value = d.audience;
+      if (d.fit) form.querySelector('[name="fit"]').value = d.fit;
+      if (d.sizes) form.querySelector('[name="sizes"]').value = d.sizes;
+      if (d.stockLeft != null && d.stockLeft !== '') form.querySelector('[name="stockLeft"]').value = d.stockLeft;
+    }
 
     function headers() {
       return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
@@ -445,13 +487,14 @@
 
     function resetProductFormDefaults(form) {
       form.reset();
-      form.querySelector('[name="sizes"]').value = 'S, M, L, XL';
       form.querySelector('[name="colorName"]').value = 'Front';
       form.querySelector('[name="image2Name"]').value = 'Back view';
       form.querySelector('[name="image3Name"]').value = 'Detail';
       form.querySelector('[name="image4Name"]').value = 'Lifestyle';
+      form.querySelector('[name="sizes"]').value = 'S, M, L, XL';
       form.querySelector('[name="stockLeft"]').value = '10';
       form.querySelector('[name="fit"]').value = 'Oversized';
+      applyAdminDefaults(form);
     }
 
     function setProductFormMode(mode, product = null) {
@@ -462,9 +505,17 @@
       if (mode === 'edit' && product) {
         editingProductId = product.id;
         titleEl.textContent = `Edit · ${product.id}`;
+        hintEl.textContent = 'Editing an existing SKU — photos, price, stock, and category will update on save.';
         hintEl.classList.remove('hidden');
         cancelBtn.classList.remove('hidden');
         submitBtn.textContent = 'Save changes';
+      } else if (mode === 'duplicate') {
+        editingProductId = null;
+        titleEl.textContent = 'Add product (from duplicate)';
+        hintEl.textContent = 'Template copied — change title, price, and at least Photo 1, then Add product.';
+        hintEl.classList.remove('hidden');
+        cancelBtn.classList.remove('hidden');
+        submitBtn.textContent = 'Add product';
       } else {
         editingProductId = null;
         titleEl.textContent = 'Add product';
@@ -474,11 +525,8 @@
       }
     }
 
-    function startEditProduct(id) {
-      const p = catalogProducts.find((x) => x.id === id);
-      if (!p) return;
+    function fillFormFromProduct(p, { includeImages = true } = {}) {
       const form = document.getElementById('add-form');
-      resetProductFormDefaults(form);
       form.querySelector('[name="title"]').value = p.title || '';
       form.querySelector('[name="subtitle"]').value = p.subtitle || '';
       form.querySelector('[name="price"]').value = p.price ?? '';
@@ -495,13 +543,42 @@
         { nameKey: 'image3Name', urlKey: 'image3', defaultName: 'Detail' },
         { nameKey: 'image4Name', urlKey: 'image4', defaultName: 'Lifestyle' },
       ];
-      (p.colors || []).forEach((c, i) => {
-        const slot = gallerySlots[i];
-        if (!slot) return;
-        form.querySelector(`[name="${slot.nameKey}"]`).value = c.name || slot.defaultName;
-        form.querySelector(`[name="${slot.urlKey}"]`).value = c.image || '';
+      gallerySlots.forEach((slot) => {
+        form.querySelector(`[name="${slot.urlKey}"]`).value = '';
+        form.querySelector(`[name="${slot.nameKey}"]`).value = slot.defaultName;
       });
+      if (includeImages) {
+        (p.colors || []).forEach((c, i) => {
+          const slot = gallerySlots[i];
+          if (!slot) return;
+          form.querySelector(`[name="${slot.nameKey}"]`).value = c.name || slot.defaultName;
+          form.querySelector(`[name="${slot.urlKey}"]`).value = c.image || '';
+        });
+      }
+    }
+
+    function startEditProduct(id) {
+      const p = catalogProducts.find((x) => x.id === id);
+      if (!p) return;
+      const form = document.getElementById('add-form');
+      resetProductFormDefaults(form);
+      fillFormFromProduct(p, { includeImages: true });
       setProductFormMode('edit', p);
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function startDuplicateProduct(id) {
+      const p = catalogProducts.find((x) => x.id === id);
+      if (!p) return;
+      const form = document.getElementById('add-form');
+      resetProductFormDefaults(form);
+      fillFormFromProduct(p, { includeImages: false });
+      const baseTitle = String(p.title || 'NEW ITEM').replace(/\s+—\s*NEW$/i, '').trim();
+      form.querySelector('[name="title"]').value = `${baseTitle} — NEW`;
+      form.querySelector('[name="subtitle"]').value = p.subtitle || '';
+      form.querySelector('[name="price"]').value = p.price ?? '';
+      form.querySelector('[name="originalPrice"]').value = p.originalPrice ?? '';
+      setProductFormMode('duplicate');
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -534,12 +611,16 @@
             <div class="text-[#D4612F] text-xs">₹${p.price} · ${p.id} · ${aud}${(p.colors?.length || 0) > 1 ? ' · <span class="text-zinc-400">' + p.colors.length + ' photos</span>' : ''}</div>
             ${shelfBadges ? `<div class="mt-1 flex flex-wrap gap-1">${shelfBadges}</div>` : ''}
           </div>
-          <div class="flex flex-col gap-1 shrink-0">
+          <div class="flex flex-col gap-1 shrink-0 text-right">
+            <button type="button" data-id="${p.id}" class="btn-dup text-[10px] text-zinc-300 hover:text-white uppercase font-bold">Duplicate</button>
             <button type="button" data-id="${p.id}" class="btn-edit text-xs text-lime-400 hover:text-lime-200 uppercase font-bold">Edit</button>
             <button type="button" data-id="${p.id}" class="btn-del text-xs text-red-400 hover:text-red-300 uppercase font-bold">Delete</button>
           </div>
         </li>`;
       }).join('');
+      ul.querySelectorAll('.btn-dup').forEach((btn) => {
+        btn.addEventListener('click', () => startDuplicateProduct(btn.dataset.id));
+      });
       ul.querySelectorAll('.btn-edit').forEach((btn) => {
         btn.addEventListener('click', () => startEditProduct(btn.dataset.id));
       });
@@ -718,6 +799,7 @@
         const synced = formatCatalogSyncMessage(result, isEdit ? 'updated' : 'added');
         msg.className = synced.className;
         msg.textContent = synced.text;
+        if (!isEdit) saveAdminDefaults(form);
         resetProductFormDefaults(form);
         setProductFormMode('add');
         await loadProducts();
@@ -732,7 +814,12 @@
     });
 
     if (token) {
-      api('/api/admin/products').then(() => { showApp(true); loadProducts(); loadOrders(); }).catch(() => {});
+      api('/api/admin/products').then(() => {
+        showApp(true);
+        applyAdminDefaults(document.getElementById('add-form'));
+        loadProducts();
+        loadOrders();
+      }).catch(() => {});
     }
   </script>
 </body>
