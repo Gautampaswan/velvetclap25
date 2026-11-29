@@ -9,16 +9,16 @@
     "weekend": true
   },
   "categories": {
-    "hoodies": true,
+    "hoodies": false,
     "jackets": true,
-    "windcheater": true,
-    "co-ord-sets": true,
-    "shirts": true,
-    "new-arrivals": true,
-    "tees": true,
-    "bottoms": true,
+    "windcheater": false,
+    "co-ord-sets": false,
+    "shirts": false,
+    "new-arrivals": false,
+    "tees": false,
+    "bottoms": false,
     "jeans": false,
-    "accessories": true,
-    "headwear": true
+    "accessories": false,
+    "headwear": false
   }
 }
