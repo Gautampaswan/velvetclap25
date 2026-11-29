@@ -11,6 +11,7 @@ const {
   emailCustomerOrderConfirm,
   emailCustomerShipped,
   isEmailConfigured,
+  getEmailProvider,
   customerEmailNeedsResend,
 } = require('./lib/email');
 const {
@@ -1105,23 +1106,27 @@ app.post('/api/admin/orders/:orderRef/resend-customer-email', requireAdmin, asyn
 
 app.get('/api/admin/notifications/status', requireAdmin, (_req, res) => {
   const smsConfigured = Boolean(process.env.MSG91_AUTH_KEY?.trim());
-  const brevo = Boolean(process.env.BREVO_API_KEY?.trim());
-  const smtp = Boolean(
+  const provider = getEmailProvider();
+  const smtpCreds = Boolean(
     (process.env.GMAIL_USER || process.env.SMTP_USER)?.trim() &&
       (process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS)?.trim()
   );
-  let hint = 'Add BREVO_API_KEY + BREVO_SENDER_EMAIL on Render (free tier blocks Gmail SMTP ports).';
-  if (brevo) {
-    hint = 'Email via Brevo HTTPS (works on Render free). Verify sender in Brevo dashboard.';
-  } else if (smtp && isEmailConfigured()) {
+  const brevoKey = Boolean(process.env.BREVO_API_KEY?.trim());
+  let hint =
+    'Gmail (Render Basic+): set GMAIL_USER + GMAIL_APP_PASSWORD + EMAIL_PROVIDER=gmail. See docs/GMAIL_ORDER_EMAIL.md.';
+  if (provider === 'brevo') {
+    hint = 'Email via Brevo HTTPS. Verify sender in Brevo dashboard.';
+  } else if (provider === 'smtp') {
     hint =
-      'Email via Gmail SMTP. On Render free web services, SMTP often times out — use BREVO_API_KEY instead or upgrade Render.';
-  } else if (isEmailConfigured()) {
-    hint = 'Real emails will send to shop inbox and customer email on orders.';
+      'Email via Gmail SMTP. Shop + customer order mail on confirm/shipped. Remove BREVO_API_KEY if you only want Gmail.';
+  } else if (brevoKey && !smtpCreds) {
+    hint = 'BREVO_API_KEY is set but sender may be missing — or set EMAIL_PROVIDER=gmail with Gmail app password.';
+  } else if (smtpCreds) {
+    hint = 'Gmail creds present but email not active — set EMAIL_PROVIDER=gmail and redeploy.';
   }
   res.json({
     emailConfigured: isEmailConfigured(),
-    emailProvider: brevo ? 'brevo' : smtp ? 'smtp' : null,
+    emailProvider: provider,
     smsConfigured,
     shopOrdersEmail:
       process.env.SHOP_ORDERS_EMAIL?.trim() ||
@@ -1462,12 +1467,13 @@ app.listen(PORT, () => {
       ? 'Staff admin: /admin.html (ADMIN_PASSWORD set)'
       : 'Staff admin: disabled — set ADMIN_PASSWORD in .env or Render'
   );
-  if (isEmailConfigured()) {
-    const via = process.env.BREVO_API_KEY?.trim() ? 'Brevo HTTPS' : 'SMTP';
+  const mailProvider = getEmailProvider();
+  if (mailProvider) {
+    const via = mailProvider === 'brevo' ? 'Brevo HTTPS' : 'Gmail SMTP';
     console.log(`Order email: enabled (${via}) → shop alerts + customer confirm/shipped`);
   } else {
     console.log(
-      'Order email: OFF — set BREVO_API_KEY + BREVO_SENDER_EMAIL, or GMAIL_USER + GMAIL_APP_PASSWORD on Render'
+      'Order email: OFF — Gmail: GMAIL_USER + GMAIL_APP_PASSWORD + EMAIL_PROVIDER=gmail (Render Basic+). Or Brevo: BREVO_API_KEY.'
     );
   }
 });

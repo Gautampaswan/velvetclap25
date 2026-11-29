@@ -455,7 +455,7 @@
           el.className =
             'text-xs border border-amber-900/60 bg-amber-950/30 text-amber-200 px-3 py-2';
           el.textContent =
-            'Email OFF. Render FREE: set BREVO_API_KEY + BREVO_SENDER_EMAIL (see docs/BREVO_SETUP.md). Paid/local: GMAIL_USER + GMAIL_APP_PASSWORD. SMS demo until MSG91_AUTH_KEY.';
+            'Email OFF. Gmail on Render Basic: GMAIL_USER + GMAIL_APP_PASSWORD + EMAIL_PROVIDER=gmail (docs/GMAIL_ORDER_EMAIL.md). Or Brevo: BREVO_API_KEY. SMS demo until MSG91_AUTH_KEY.';
         }
       } catch (_) {
         el.classList.add('hidden');
