@@ -3,9 +3,9 @@
     "drops": true,
     "men": true,
     "women": true,
-    "oversized": true,
+    "oversized": false,
     "jeans": false,
     "genz": true,
-    "weekend": true
+    "weekend": false
   }
 }
