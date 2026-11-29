@@ -369,5 +369,35 @@
     "details": "",
     "audience": "men",
     "collection": null
+  },
+  {
+    "id": "vc-113",
+    "title": "MEN’S OLIVE GREEN UTILITY WINTER JACKET",
+    "subtitle": "A stylish and versatile men's winter jacket featuring a modern stand collar, multiple utility pockets, durable fabric and a full-front zipper for everyday comfort and outdoor style.",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "60% OFF",
+    "price": 1199,
+    "originalPrice": 3000,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/G4yxqfw8/LEXCOT-Olive-Green-Utility-Jacket-Poster.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "stockLeft": 10,
+    "details": "",
+    "audience": "men",
+    "collection": null
   }
 ]
