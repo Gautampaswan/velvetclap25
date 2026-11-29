@@ -1059,6 +1059,10 @@ function validateCustomerForOrder(customer) {
   if (!/^\d{6}$/.test(String(c.pincode || '').trim())) return 'Valid 6-digit pincode required.';
   if (String(c.address || '').trim().length < 10) return 'Full delivery address required.';
   const email = String(c.email || '').trim();
+  const emailRequired = process.env.REQUIRE_CUSTOMER_EMAIL !== 'false';
+  if (emailRequired && !email) {
+    return 'Email is required so we can send your order confirmation.';
+  }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Invalid email address.';
   const live = String(c.liveLocation || '').trim();
   if (live && live.length > 500) return 'Live location link is too long.';
@@ -1458,4 +1462,12 @@ app.listen(PORT, () => {
       ? 'Staff admin: /admin.html (ADMIN_PASSWORD set)'
       : 'Staff admin: disabled — set ADMIN_PASSWORD in .env or Render'
   );
+  if (isEmailConfigured()) {
+    const via = process.env.BREVO_API_KEY?.trim() ? 'Brevo HTTPS' : 'SMTP';
+    console.log(`Order email: enabled (${via}) → shop alerts + customer confirm/shipped`);
+  } else {
+    console.log(
+      'Order email: OFF — set BREVO_API_KEY + BREVO_SENDER_EMAIL, or GMAIL_USER + GMAIL_APP_PASSWORD on Render'
+    );
+  }
 });
