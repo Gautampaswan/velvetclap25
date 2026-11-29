@@ -125,7 +125,15 @@ function loadProductsRaw() {
   return JSON.parse(fs.readFileSync(productsPath, 'utf8'));
 }
 
-const { runCatalogGitHubSync, getLastCatalogSync, catalogSyncEnabled } = require('./lib/githubCatalogSync');
+const { runCatalogGitHubSync, runStorefrontGitHubSync, getLastCatalogSync, catalogSyncEnabled } =
+  require('./lib/githubCatalogSync');
+const {
+  loadStorefrontRaw,
+  saveStorefrontRaw,
+  validateNavTabs,
+  NAV_TAB_IDS,
+  NAV_TAB_LABELS,
+} = require('./lib/storefrontNav');
 
 function saveProductsRaw(list) {
   const json = JSON.stringify(list, null, 2);
@@ -662,6 +670,11 @@ app.post('/api/support/chat', (req, res) => {
   res.json({ ok: true, ...payload });
 });
 
+app.get('/api/storefront/nav', (_req, res) => {
+  const { navTabs } = loadStorefrontRaw();
+  res.json({ tabs: navTabs, ids: NAV_TAB_IDS });
+});
+
 app.get('/api/health', (_req, res) => {
   const sync = getLastCatalogSync();
   res.json({
@@ -781,6 +794,30 @@ app.get('/STAFF-GUIDE.md', (_req, res) => {
 
 app.get('/api/admin/status', (_req, res) => {
   res.json({ adminEnabled: Boolean(ADMIN_PASSWORD) });
+});
+
+app.get('/api/admin/storefront/nav-tabs', requireAdmin, (_req, res) => {
+  const { navTabs } = loadStorefrontRaw();
+  res.json({
+    tabs: navTabs,
+    labels: NAV_TAB_LABELS,
+    ids: NAV_TAB_IDS,
+  });
+});
+
+app.put('/api/admin/storefront/nav-tabs', requireAdmin, async (req, res) => {
+  const incoming = req.body?.tabs || req.body?.navTabs || {};
+  const errors = validateNavTabs(incoming);
+  if (errors.length) return res.status(400).json({ error: errors.join('; ') });
+  const { json, data } = saveStorefrontRaw({ navTabs: incoming });
+  const githubSync = await runStorefrontGitHubSync(json);
+  res.json({
+    ok: true,
+    tabs: data.navTabs,
+    githubSync: githubSync.enabled
+      ? githubSync
+      : { enabled: false, hint: 'Saved on server. Set GITHUB_TOKEN to backup storefront.json on GitHub.' },
+  });
 });
 
 app.get('/api/admin/products', requireAdmin, (_req, res) => {

@@ -1,0 +1,11 @@
+{
+  "navTabs": {
+    "drops": true,
+    "men": true,
+    "women": true,
+    "oversized": true,
+    "jeans": false,
+    "genz": true,
+    "weekend": true
+  }
+}

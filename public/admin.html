@@ -40,6 +40,14 @@
       </div>
 
       <section class="border border-zinc-700 p-6 bg-[#121215] space-y-3">
+        <h2 class="font-bold text-white uppercase text-sm">Storefront nav tabs</h2>
+        <p class="text-xs text-zinc-500">Turn tabs off when that section is empty (e.g. Jeans with no stock). <strong class="text-zinc-300">Drops</strong> must stay on. Changes apply on the live site after save.</p>
+        <ul id="nav-tabs-toggles" class="space-y-2 text-sm"></ul>
+        <button type="button" id="btn-save-nav-tabs" class="text-xs bg-[#D4612F] text-white px-4 py-2 uppercase font-bold hover:bg-[#E87744]">Save tab settings</button>
+        <p id="nav-tabs-msg" class="text-[11px]"></p>
+      </section>
+
+      <section class="border border-zinc-700 p-6 bg-[#121215] space-y-3">
         <h2 class="font-bold text-white uppercase text-sm">Orders to pack (COD & paid)</h2>
         <p class="text-xs text-zinc-500">When a customer chooses COD, the order appears here with address — mark <strong class="text-zinc-300">Packed</strong> then <strong class="text-zinc-300">Shipped</strong>.</p>
         <p id="notify-status" class="text-xs border border-zinc-700 bg-[#0B0B0D] px-3 py-2 hidden"></p>
@@ -253,6 +261,59 @@
       document.getElementById('app-panel').classList.toggle('hidden', !show);
     }
 
+    async function loadNavTabToggles() {
+      const data = await api('/api/admin/storefront/nav-tabs');
+      const ul = document.getElementById('nav-tabs-toggles');
+      if (!ul) return;
+      ul.innerHTML = data.ids.map((id) => {
+        const label = data.labels[id] || id;
+        const on = data.tabs[id] !== false;
+        const locked = id === 'drops';
+        return `
+          <li class="flex items-center justify-between gap-3 border border-zinc-800 px-3 py-2 bg-[#0B0B0D]">
+            <span class="text-zinc-200">${label} <span class="text-zinc-500 text-[10px] uppercase">(${id})</span></span>
+            <label class="flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
+              <input type="checkbox" data-nav-tab="${id}" class="nav-tab-toggle accent-[#D4612F]" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''} />
+              <span>${locked ? 'Always on' : on ? 'Shown' : 'Hidden'}</span>
+            </label>
+          </li>`;
+      }).join('');
+      ul.querySelectorAll('.nav-tab-toggle').forEach((input) => {
+        input.addEventListener('change', () => {
+          const span = input.parentElement.querySelector('span');
+          if (span && !input.disabled) span.textContent = input.checked ? 'Shown' : 'Hidden';
+        });
+      });
+    }
+
+    async function saveNavTabToggles() {
+      const msg = document.getElementById('nav-tabs-msg');
+      const btn = document.getElementById('btn-save-nav-tabs');
+      const tabs = {};
+      document.querySelectorAll('.nav-tab-toggle').forEach((input) => {
+        tabs[input.getAttribute('data-nav-tab')] = input.checked;
+      });
+      tabs.drops = true;
+      btn.disabled = true;
+      msg.textContent = '';
+      try {
+        const result = await api('/api/admin/storefront/nav-tabs', {
+          method: 'PUT',
+          body: JSON.stringify({ tabs }),
+        });
+        msg.className = 'text-[11px] text-lime-400';
+        msg.textContent = result.githubSync?.ok
+          ? 'Tabs saved + synced to GitHub (store may redeploy).'
+          : 'Tabs saved on server. Turn on GitHub sync to keep after redeploy.';
+        await loadNavTabToggles();
+      } catch (e) {
+        msg.className = 'text-[11px] text-red-400';
+        msg.textContent = e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     async function tryUnlock() {
       token = document.getElementById('admin-password').value;
       try {
@@ -260,6 +321,7 @@
         sessionStorage.setItem(STORAGE_KEY, token);
         document.getElementById('login-error').classList.add('hidden');
         showApp(true);
+        await loadNavTabToggles();
         await loadProducts();
         await loadOrders();
       } catch (e) {
@@ -930,10 +992,13 @@
       }
     });
 
+    document.getElementById('btn-save-nav-tabs')?.addEventListener('click', saveNavTabToggles);
+
     if (token) {
       api('/api/admin/products').then(() => {
         showApp(true);
         applyAdminDefaults(document.getElementById('add-form'));
+        loadNavTabToggles();
         loadProducts();
         loadOrders();
       }).catch(() => {});

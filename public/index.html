@@ -1003,6 +1003,9 @@
     const API = '';
     let PRODUCTS = [];
 
+    const NAV_TAB_ORDER = ['drops', 'men', 'women', 'oversized', 'jeans', 'genz', 'weekend'];
+    let navTabVisibility = Object.fromEntries(NAV_TAB_ORDER.map((id) => [id, true]));
+
     let state = {
       category: 'all',
       audience: 'all',
@@ -2000,7 +2003,39 @@
       });
     }
 
+    function applyNavTabVisibility() {
+      document.querySelectorAll('.nav-tab[data-nav]').forEach((btn) => {
+        const key = btn.getAttribute('data-nav');
+        const visible = navTabVisibility[key] !== false;
+        btn.classList.toggle('hidden', !visible);
+        btn.toggleAttribute('disabled', !visible);
+      });
+    }
+
+    function firstEnabledNavTab() {
+      return NAV_TAB_ORDER.find((id) => navTabVisibility[id] !== false) || 'drops';
+    }
+
+    async function loadStorefrontNavTabs() {
+      try {
+        const data = await apiFetch('/api/storefront/nav');
+        if (data.tabs && typeof data.tabs === 'object') {
+          navTabVisibility = { ...navTabVisibility, ...data.tabs };
+        }
+      } catch (_) {
+        /* all tabs visible */
+      }
+      applyNavTabVisibility();
+      if (navTabVisibility[state.activeNav] === false) {
+        await applyNavFilter(firstEnabledNavTab());
+      }
+    }
+
     async function applyNavFilter(navKey) {
+      if (navTabVisibility[navKey] === false) {
+        triggerToast('That shop tab is turned off for now');
+        return;
+      }
       const preset = NAV_PRESETS[navKey];
       if (!preset) return;
       state.activeNav = navKey;
@@ -2927,6 +2962,7 @@
       setupNavAndFooterLinks();
       setupSupportChat();
       try {
+        await loadStorefrontNavTabs();
         await loadPaymentConfig();
         await refreshCatalog();
         headerWishlistCount.textContent = state.wishlist.length;
