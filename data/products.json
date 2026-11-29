@@ -339,5 +339,35 @@
     "details": "",
     "audience": "unisex",
     "collection": null
+  },
+  {
+    "id": "vc-112",
+    "title": "MEN'S CAMEL BROWN UTILITY WINTER JACKET",
+    "subtitle": "A smart everyday jacket featuring a stylish stand collar, multiple utility pockets, full-front zipper and adjustable snap-button cuffs.",
+    "category": "Jacket",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "60% OFF",
+    "price": 1199,
+    "originalPrice": 3000,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/SwDJ2h4T/Camel-Brown-Utility-Jacket-Guide.png"
+      }
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "stockLeft": 10,
+    "details": "",
+    "audience": "men",
+    "collection": null
   }
 ]
