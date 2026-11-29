@@ -578,5 +578,34 @@
     "details": "Key Features\n- Quilted Puffer Design: Horizontal padded sections for a stylish winter look.\n- Attached Hood: Extra coverage and warmth.\n- Full-Zip Closure: Convenient front zipper.\n- Warm Padded Construction: Designed for cold-weather comfort.\n- Full Sleeves: Provides comfortable coverage.\n- Zippered Side Pockets: Convenient storage for essentials.\n- Stylish Charcoal Grey: Easy to pair with jeans and casual outfits.\n- Versatile Wear: Suitable for casual outings, travel and winter use.",
     "audience": "men",
     "collection": null
+  },
+  {
+    "id": "vc-121",
+    "title": "LEXCOT MEN'S BEIGE HOODED PUFFER JACKET",
+    "subtitle": "Stay warm and elevate your winter style with the LEXCOT Beige Hooded Puffer Jacket. Designed with a stylish horizontal quilted pattern, padded construction and an attached hood, it offers a perfect blend of comfort and modern everyday fashion.",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "47% OFF",
+    "price": 850,
+    "originalPrice": 1600,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/m5QCKTk1/LEXCOT-Men-s-Hooded-Puffer-Jacket.png"
+      }
+    ],
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "stockLeft": 5,
+    "details": "Key Features\n- Premium Puffer Design: Horizontal quilted padding for a modern winter look.\n- Attached Hood: Added coverage and protection against cold weather.\n- Full-Zip Closure: Easy-to-use front zipper.\n- Warm Padded Construction: Designed for comfortable winter wear.\n- Full Sleeves: Provides complete arm coverage.\n- Zippered Side Pockets: Secure storage for everyday essentials.\n- Elasticated Cuffs: Help provide a comfortable fit.\n- Versatile Styling: Perfect for casual outings, travel and outdoor activities.",
+    "audience": "men",
+    "collection": null
   }
 ]
