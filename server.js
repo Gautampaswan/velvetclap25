@@ -131,8 +131,11 @@ const {
   loadStorefrontRaw,
   saveStorefrontRaw,
   validateNavTabs,
+  validateCategories,
   NAV_TAB_IDS,
   NAV_TAB_LABELS,
+  PRODUCT_CATEGORY_GROUPS,
+  CATEGORY_LABELS,
 } = require('./lib/storefrontNav');
 
 function saveProductsRaw(list) {
@@ -671,8 +674,8 @@ app.post('/api/support/chat', (req, res) => {
 });
 
 app.get('/api/storefront/nav', (_req, res) => {
-  const { navTabs } = loadStorefrontRaw();
-  res.json({ tabs: navTabs, ids: NAV_TAB_IDS });
+  const { navTabs, categories } = loadStorefrontRaw();
+  res.json({ tabs: navTabs, categories, ids: NAV_TAB_IDS });
 });
 
 app.get('/api/health', (_req, res) => {
@@ -797,23 +800,31 @@ app.get('/api/admin/status', (_req, res) => {
 });
 
 app.get('/api/admin/storefront/nav-tabs', requireAdmin, (_req, res) => {
-  const { navTabs } = loadStorefrontRaw();
+  const { navTabs, categories } = loadStorefrontRaw();
   res.json({
     tabs: navTabs,
+    categories,
     labels: NAV_TAB_LABELS,
     ids: NAV_TAB_IDS,
+    categoryGroups: PRODUCT_CATEGORY_GROUPS,
+    categoryLabels: CATEGORY_LABELS,
   });
 });
 
 app.put('/api/admin/storefront/nav-tabs', requireAdmin, async (req, res) => {
-  const incoming = req.body?.tabs || req.body?.navTabs || {};
-  const errors = validateNavTabs(incoming);
+  const current = loadStorefrontRaw();
+  const incomingTabs = req.body?.tabs ?? req.body?.navTabs ?? current.navTabs;
+  const incomingCategories = req.body?.categories ?? current.categories;
+  const tabErrors = validateNavTabs(incomingTabs);
+  const catErrors = validateCategories(incomingCategories);
+  const errors = [...tabErrors, ...catErrors];
   if (errors.length) return res.status(400).json({ error: errors.join('; ') });
-  const { json, data } = saveStorefrontRaw({ navTabs: incoming });
+  const { json, data } = saveStorefrontRaw({ navTabs: incomingTabs, categories: incomingCategories });
   const githubSync = await runStorefrontGitHubSync(json);
   res.json({
     ok: true,
     tabs: data.navTabs,
+    categories: data.categories,
     githubSync: githubSync.enabled
       ? githubSync
       : { enabled: false, hint: 'Saved on server. Set GITHUB_TOKEN to backup storefront.json on GitHub.' },

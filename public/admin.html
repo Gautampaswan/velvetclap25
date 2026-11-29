@@ -39,11 +39,18 @@
         <button id="btn-logout" class="text-xs text-zinc-500 hover:text-white ml-auto">Log out</button>
       </div>
 
-      <section class="border border-zinc-700 p-6 bg-[#121215] space-y-3">
-        <h2 class="font-bold text-white uppercase text-sm">Storefront nav tabs</h2>
-        <p class="text-xs text-zinc-500">Turn tabs off when that section is empty (e.g. Jeans with no stock). <strong class="text-zinc-300">Drops</strong> must stay on. Changes apply on the live site after save.</p>
-        <ul id="nav-tabs-toggles" class="space-y-2 text-sm"></ul>
-        <button type="button" id="btn-save-nav-tabs" class="text-xs bg-[#D4612F] text-white px-4 py-2 uppercase font-bold hover:bg-[#E87744]">Save tab settings</button>
+      <section class="border border-zinc-700 p-6 bg-[#121215] space-y-4">
+        <h2 class="font-bold text-white uppercase text-sm">Storefront visibility</h2>
+        <p class="text-xs text-zinc-500">Hide nav tabs or shop categories when you have no stock. <strong class="text-zinc-300">Drops</strong> tab must stay on. Saved to <code class="text-zinc-400">storefront.json</code>.</p>
+        <div>
+          <h3 class="text-[11px] font-bold text-zinc-300 uppercase mb-2">Nav tabs (header)</h3>
+          <ul id="nav-tabs-toggles" class="space-y-2 text-sm"></ul>
+        </div>
+        <div>
+          <h3 class="text-[11px] font-bold text-zinc-300 uppercase mb-2">Shop categories (filters + add product dropdown)</h3>
+          <div id="category-toggles" class="space-y-3 text-sm"></div>
+        </div>
+        <button type="button" id="btn-save-nav-tabs" class="text-xs bg-[#D4612F] text-white px-4 py-2 uppercase font-bold hover:bg-[#E87744]">Save storefront settings</button>
         <p id="nav-tabs-msg" class="text-[11px]"></p>
       </section>
 
@@ -115,23 +122,8 @@
           </div>
           <div>
             <label class="text-xs text-zinc-400">Category</label>
-            <select name="category" class="mt-1 w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm">
-              <optgroup label="Clothing">
-                <option value="hoodies">Hoodies</option>
-                <option value="jackets">Jackets</option>
-                <option value="windcheater">Windcheater</option>
-                <option value="co-ord-sets">Co-ord sets</option>
-                <option value="shirts">Shirts</option>
-                <option value="new-arrivals">New Arrivals</option>
-              </optgroup>
-              <optgroup label="Other">
-                <option value="tees">tees</option>
-                <option value="bottoms">bottoms</option>
-                <option value="jeans">Jeans</option>
-                <option value="accessories">accessories</option>
-                <option value="headwear">headwear</option>
-              </optgroup>
-            </select>
+            <select name="category" id="product-category-select" class="mt-1 w-full bg-[#0B0B0D] border border-zinc-600 px-3 py-2 text-sm"></select>
+            <p class="text-[10px] text-zinc-500 mt-1">Only categories turned <strong class="text-zinc-400">on</strong> under Storefront visibility appear here. Enable more in admin when you add stock.</p>
           </div>
           <div class="sm:col-span-2">
             <label class="text-xs text-zinc-400">Audience &amp; promo nav</label>
@@ -213,6 +205,8 @@
     let token = sessionStorage.getItem(STORAGE_KEY) || '';
     let catalogProducts = [];
     let editingProductId = null;
+    let storefrontSettings = { tabs: {}, categories: {} };
+    let storefrontCategoryGroups = [];
 
     function loadAdminDefaults() {
       try {
@@ -261,37 +255,113 @@
       document.getElementById('app-panel').classList.toggle('hidden', !show);
     }
 
+    function bindVisibilityToggle(input, statusSpan, labels) {
+      input.addEventListener('change', () => {
+        if (statusSpan && !input.disabled) {
+          statusSpan.textContent = labels
+            ? labels[input.checked ? 1 : 0]
+            : input.checked
+              ? 'Shown'
+              : 'Hidden';
+        }
+      });
+    }
+
+    function renderProductCategorySelect(selectedValue) {
+      const sel = document.getElementById('product-category-select');
+      if (!sel) return;
+      const selected = selectedValue || sel.value || 'new-arrivals';
+      const enabled = storefrontSettings.categories || {};
+      sel.innerHTML = '';
+      let hasSelected = false;
+      for (const group of storefrontCategoryGroups) {
+        const og = document.createElement('optgroup');
+        og.label = group.label;
+        for (const item of group.items) {
+          const isOn = enabled[item.id] !== false;
+          const isCurrent = item.id === selected;
+          if (!isOn && !isCurrent) continue;
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = isOn ? item.label : `${item.label} (hidden on shop)`;
+          if (item.id === selected) {
+            opt.selected = true;
+            hasSelected = true;
+          }
+          og.appendChild(opt);
+        }
+        if (og.children.length) sel.appendChild(og);
+      }
+      if (!hasSelected && sel.options.length) {
+        sel.options[0].selected = true;
+      }
+    }
+
     async function loadNavTabToggles() {
       const data = await api('/api/admin/storefront/nav-tabs');
+      storefrontSettings = { tabs: data.tabs || {}, categories: data.categories || {} };
+      storefrontCategoryGroups = data.categoryGroups || [];
       const ul = document.getElementById('nav-tabs-toggles');
-      if (!ul) return;
-      ul.innerHTML = data.ids.map((id) => {
-        const label = data.labels[id] || id;
-        const on = data.tabs[id] !== false;
-        const locked = id === 'drops';
-        return `
-          <li class="flex items-center justify-between gap-3 border border-zinc-800 px-3 py-2 bg-[#0B0B0D]">
-            <span class="text-zinc-200">${label} <span class="text-zinc-500 text-[10px] uppercase">(${id})</span></span>
-            <label class="flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
-              <input type="checkbox" data-nav-tab="${id}" class="nav-tab-toggle accent-[#D4612F]" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''} />
-              <span>${locked ? 'Always on' : on ? 'Shown' : 'Hidden'}</span>
-            </label>
-          </li>`;
-      }).join('');
-      ul.querySelectorAll('.nav-tab-toggle').forEach((input) => {
-        input.addEventListener('change', () => {
-          const span = input.parentElement.querySelector('span');
-          if (span && !input.disabled) span.textContent = input.checked ? 'Shown' : 'Hidden';
+      if (ul) {
+        ul.innerHTML = data.ids.map((id) => {
+          const label = data.labels[id] || id;
+          const on = data.tabs[id] !== false;
+          const locked = id === 'drops';
+          return `
+            <li class="flex items-center justify-between gap-3 border border-zinc-800 px-3 py-2 bg-[#0B0B0D]">
+              <span class="text-zinc-200">${label} <span class="text-zinc-500 text-[10px] uppercase">(${id})</span></span>
+              <label class="flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
+                <input type="checkbox" data-nav-tab="${id}" class="nav-tab-toggle accent-[#D4612F]" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''} />
+                <span>${locked ? 'Always on' : on ? 'Shown' : 'Hidden'}</span>
+              </label>
+            </li>`;
+        }).join('');
+        ul.querySelectorAll('.nav-tab-toggle').forEach((input) => {
+          bindVisibilityToggle(input, input.parentElement.querySelector('span'));
         });
-      });
+      }
+      const catWrap = document.getElementById('category-toggles');
+      if (catWrap && storefrontCategoryGroups.length) {
+        catWrap.innerHTML = storefrontCategoryGroups
+          .map(
+            (group) => `
+          <div class="border border-zinc-800 p-2 bg-[#0B0B0D]">
+            <p class="text-[10px] font-bold text-zinc-400 uppercase mb-2">${group.label}</p>
+            <ul class="space-y-1.5">
+              ${group.items
+                .map((item) => {
+                  const on = data.categories[item.id] !== false;
+                  return `
+                <li class="flex items-center justify-between gap-2 px-1">
+                  <span class="text-zinc-200">${item.label} <span class="text-zinc-500 text-[10px]">(${item.id})</span></span>
+                  <label class="flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
+                    <input type="checkbox" data-shop-category="${item.id}" class="shop-category-toggle accent-[#D4612F]" ${on ? 'checked' : ''} />
+                    <span>${on ? 'In dropdown & shop' : 'Hidden'}</span>
+                  </label>
+                </li>`;
+                })
+                .join('')}
+            </ul>
+          </div>`
+          )
+          .join('');
+        catWrap.querySelectorAll('.shop-category-toggle').forEach((input) => {
+          bindVisibilityToggle(input, input.parentElement.querySelector('span'), ['Hidden', 'In dropdown & shop']);
+        });
+      }
+      renderProductCategorySelect();
     }
 
     async function saveNavTabToggles() {
       const msg = document.getElementById('nav-tabs-msg');
       const btn = document.getElementById('btn-save-nav-tabs');
       const tabs = {};
+      const categories = {};
       document.querySelectorAll('.nav-tab-toggle').forEach((input) => {
         tabs[input.getAttribute('data-nav-tab')] = input.checked;
+      });
+      document.querySelectorAll('.shop-category-toggle').forEach((input) => {
+        categories[input.getAttribute('data-shop-category')] = input.checked;
       });
       tabs.drops = true;
       btn.disabled = true;
@@ -299,12 +369,12 @@
       try {
         const result = await api('/api/admin/storefront/nav-tabs', {
           method: 'PUT',
-          body: JSON.stringify({ tabs }),
+          body: JSON.stringify({ tabs, categories }),
         });
         msg.className = 'text-[11px] text-lime-400';
         msg.textContent = result.githubSync?.ok
-          ? 'Tabs saved + synced to GitHub (store may redeploy).'
-          : 'Tabs saved on server. Turn on GitHub sync to keep after redeploy.';
+          ? 'Settings saved + synced to GitHub (store may redeploy).'
+          : 'Settings saved on server. Turn on GitHub sync to keep after redeploy.';
         await loadNavTabToggles();
       } catch (e) {
         msg.className = 'text-[11px] text-red-400';
@@ -620,7 +690,7 @@
       form.querySelector('[name="subtitle"]').value = p.subtitle || '';
       form.querySelector('[name="price"]').value = p.price ?? '';
       form.querySelector('[name="originalPrice"]').value = p.originalPrice ?? '';
-      form.querySelector('[name="category"]').value = p.category || 'new-arrivals';
+      renderProductCategorySelect(p.category || 'new-arrivals');
       form.querySelector('[name="audience"]').value = audienceToSelectValue(p);
       form.querySelector('[name="fit"]').value = p.fit || 'Oversized';
       form.querySelector('[name="sizes"]').value = (p.sizes || []).join(', ');

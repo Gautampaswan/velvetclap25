@@ -7,5 +7,18 @@
     "jeans": false,
     "genz": true,
     "weekend": true
+  },
+  "categories": {
+    "hoodies": true,
+    "jackets": true,
+    "windcheater": true,
+    "co-ord-sets": true,
+    "shirts": true,
+    "new-arrivals": true,
+    "tees": true,
+    "bottoms": true,
+    "jeans": false,
+    "accessories": true,
+    "headwear": true
   }
 }

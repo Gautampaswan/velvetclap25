@@ -1005,6 +1005,7 @@
 
     const NAV_TAB_ORDER = ['drops', 'men', 'women', 'oversized', 'jeans', 'genz', 'weekend'];
     let navTabVisibility = Object.fromEntries(NAV_TAB_ORDER.map((id) => [id, true]));
+    let shopCategoryVisibility = {};
 
     let state = {
       category: 'all',
@@ -2016,16 +2017,33 @@
       return NAV_TAB_ORDER.find((id) => navTabVisibility[id] !== false) || 'drops';
     }
 
+    function applyShopCategoryVisibility() {
+      document.querySelectorAll('.cat-pill[data-cat]').forEach((btn) => {
+        const cat = btn.getAttribute('data-cat');
+        if (cat === 'all') return;
+        const visible = shopCategoryVisibility[cat] !== false;
+        btn.classList.toggle('hidden', !visible);
+      });
+      if (state.category !== 'all' && shopCategoryVisibility[state.category] === false) {
+        state.category = 'all';
+        syncCategoryPillsUI();
+      }
+    }
+
     async function loadStorefrontNavTabs() {
       try {
         const data = await apiFetch('/api/storefront/nav');
         if (data.tabs && typeof data.tabs === 'object') {
           navTabVisibility = { ...navTabVisibility, ...data.tabs };
         }
+        if (data.categories && typeof data.categories === 'object') {
+          shopCategoryVisibility = { ...data.categories };
+        }
       } catch (_) {
-        /* all tabs visible */
+        /* defaults */
       }
       applyNavTabVisibility();
+      applyShopCategoryVisibility();
       if (navTabVisibility[state.activeNav] === false) {
         await applyNavFilter(firstEnabledNavTab());
       }
