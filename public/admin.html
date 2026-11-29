@@ -57,7 +57,10 @@
       <section class="border border-zinc-700 p-6 bg-[#121215] space-y-3">
         <h2 class="font-bold text-white uppercase text-sm">Orders to pack (COD & paid)</h2>
         <p class="text-xs text-zinc-500">When a customer chooses COD, the order appears here with address — mark <strong class="text-zinc-300">Packed</strong> then <strong class="text-zinc-300">Shipped</strong>.</p>
-        <p id="notify-status" class="text-xs border border-zinc-700 bg-[#0B0B0D] px-3 py-2 hidden"></p>
+        <div id="notify-status-wrap" class="hidden space-y-2">
+          <p id="notify-status" class="text-xs border border-zinc-700 bg-[#0B0B0D] px-3 py-2"></p>
+          <button type="button" id="btn-test-email" class="text-[10px] font-bold uppercase border border-zinc-600 text-zinc-300 px-2 py-1 hover:border-[#D4612F] hidden">Send test email to shop inbox</button>
+        </div>
         <ul id="order-list" class="space-y-3 text-sm max-h-96 overflow-y-auto"></ul>
       </section>
 
@@ -442,25 +445,64 @@
     }
 
     async function loadNotifyStatus() {
+      const wrap = document.getElementById('notify-status-wrap');
       const el = document.getElementById('notify-status');
+      const testBtn = document.getElementById('btn-test-email');
       try {
         const s = await api('/api/admin/notifications/status');
-        el.classList.remove('hidden');
+        wrap.classList.remove('hidden');
+        let smtpLine = '';
+        if (s.smtpVerify?.ok === false && s.smtpVerify.error) {
+          smtpLine = ` SMTP check failed: ${s.smtpVerify.error}`;
+        } else if (s.smtpVerify?.ok === true) {
+          smtpLine = ' SMTP connection OK.';
+        }
         if (s.emailConfigured) {
           el.className =
             'text-xs border border-lime-900/60 bg-lime-950/30 text-lime-300 px-3 py-2';
           const via = s.emailProvider === 'brevo' ? 'Brevo (HTTPS)' : 'SMTP';
-          el.textContent = `Email live (${via}) → shop: ${s.shopOrdersEmail || 'see SHOP_ORDERS_EMAIL'}. ${s.hint || ''}`;
+          el.textContent = `Email live (${via}) → shop: ${s.shopOrdersEmail || 'see SHOP_ORDERS_EMAIL'}.${smtpLine} ${s.hint || ''}`;
+          testBtn.classList.remove('hidden');
         } else {
           el.className =
             'text-xs border border-amber-900/60 bg-amber-950/30 text-amber-200 px-3 py-2';
+          const extra = s.brevoKeyPresent && !s.emailProviderPref
+            ? ' Remove BREVO_API_KEY or set EMAIL_PROVIDER=gmail.'
+            : s.smtpCredsPresent
+              ? ' Add EMAIL_PROVIDER=gmail and Manual Deploy.'
+              : '';
           el.textContent =
-            'Email OFF. Gmail on Render Basic: GMAIL_USER + GMAIL_APP_PASSWORD + EMAIL_PROVIDER=gmail (docs/GMAIL_ORDER_EMAIL.md). Or Brevo: BREVO_API_KEY. SMS demo until MSG91_AUTH_KEY.';
+            `Email OFF.${extra} Need GMAIL_USER + GMAIL_APP_PASSWORD on Render Basic (docs/GMAIL_ORDER_EMAIL.md).`;
+          testBtn.classList.add('hidden');
         }
       } catch (_) {
-        el.classList.add('hidden');
+        wrap.classList.add('hidden');
       }
     }
+
+    document.getElementById('btn-test-email')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-test-email');
+      btn.disabled = true;
+      try {
+        const data = await api('/api/admin/notifications/test-email', {
+          method: 'POST',
+          body: JSON.stringify({}),
+        });
+        const r = data.result || {};
+        if (r.simulated) {
+          alert('Email still in DEMO mode — Render does not see Gmail credentials. Save env vars and Manual Deploy.');
+        } else if (r.ok) {
+          alert(`Test email sent to ${r.to || 'shop inbox'}. Check inbox and Spam.`);
+        } else {
+          alert(`Send failed: ${r.error || 'unknown error'}`);
+        }
+        await loadNotifyStatus();
+      } catch (err) {
+        alert(err.message || 'Test email failed');
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     async function loadOrders() {
       await loadNotifyStatus();
@@ -493,6 +535,12 @@
               : custShip?.error
                 ? ` · Customer ship failed: ${custShip.error}`
                 : '';
+        const shopAlert = o.emailShopAlert;
+        let shopNote = '';
+        if (shopAlert?.simulated) shopNote = ' · Shop alert: DEMO (email not configured on server)';
+        else if (shopAlert?.ok) shopNote = ' · Shop alert sent';
+        else if (shopAlert?.error) shopNote = ` · Shop alert failed: ${shopAlert.error}`;
+        else if (shopAlert === undefined) shopNote = ' · Shop alert: pending';
         const confirmMail = o.emailCustomerConfirm;
         let confirmNote = '';
         if (c.email) {
@@ -518,7 +566,7 @@
           </div>
           <div class="text-[#D4612F] text-xs mt-1">₹${o.total} · ${new Date(o.createdAt).toLocaleString('en-IN')}${o.customerProfileId ? ` · ${o.customerProfileId}` : ''}</div>
           <div class="text-xs text-zinc-400 mt-2">${items}</div>
-          ${c.name ? `<div class="text-xs text-zinc-300 mt-2"><strong>${c.name}</strong> · ${c.phone || ''}${emailLine}<br/>${c.address || ''} · PIN ${c.pincode || ''}${c.liveLocation ? `<br/><span class="text-zinc-500">Map: </span><a href="${c.liveLocation}" target="_blank" rel="noopener" class="text-[#D4612F] hover:underline break-all">${c.liveLocation}</a>` : ''}<span class="text-zinc-500">${confirmNote}</span></div>` : '<div class="text-xs text-amber-500 mt-2">No address (old order)</div>'}
+          ${c.name ? `<div class="text-xs text-zinc-300 mt-2"><strong>${c.name}</strong> · ${c.phone || ''}${emailLine}<br/>${c.address || ''} · PIN ${c.pincode || ''}${c.liveLocation ? `<br/><span class="text-zinc-500">Map: </span><a href="${c.liveLocation}" target="_blank" rel="noopener" class="text-[#D4612F] hover:underline break-all">${c.liveLocation}</a>` : ''}<span class="text-zinc-500">${shopNote}${confirmNote}</span></div>` : '<div class="text-xs text-amber-500 mt-2">No address (old order)</div>'}
           ${shippedInfo}
           <div class="flex gap-2 mt-3 flex-wrap items-center">
             ${canPack ? `<button type="button" class="btn-pack text-xs bg-[#D4612F] text-white px-2 py-1 font-bold uppercase" data-ref="${o.orderRef}">Mark packed</button>` : ''}

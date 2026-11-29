@@ -12,6 +12,9 @@ const {
   emailCustomerShipped,
   isEmailConfigured,
   getEmailProvider,
+  verifySmtpConnection,
+  getLastSmtpVerify,
+  sendEmail,
   customerEmailNeedsResend,
 } = require('./lib/email');
 const {
@@ -691,10 +694,18 @@ app.get('/api/storefront/nav', (_req, res) => {
 
 app.get('/api/health', (_req, res) => {
   const sync = getLastCatalogSync();
+  const emailProvider = getEmailProvider();
+  const smtpVerify = getLastSmtpVerify();
   res.json({
     ok: true,
     service: 'velvetclap25',
     payments: { razorpayEnabled },
+    email: {
+      configured: Boolean(emailProvider),
+      provider: emailProvider,
+      smtpVerifyOk: smtpVerify.ok,
+      smtpVerifyError: smtpVerify.ok === false ? smtpVerify.error : undefined,
+    },
     catalog: {
       githubSyncConfigured: catalogSyncEnabled(),
       lastGithubSyncOk: sync.ok,
@@ -1124,9 +1135,14 @@ app.get('/api/admin/notifications/status', requireAdmin, (_req, res) => {
   } else if (smtpCreds) {
     hint = 'Gmail creds present but email not active — set EMAIL_PROVIDER=gmail and redeploy.';
   }
+  const smtpVerify = getLastSmtpVerify();
   res.json({
     emailConfigured: isEmailConfigured(),
     emailProvider: provider,
+    emailProviderPref: process.env.EMAIL_PROVIDER?.trim() || null,
+    smtpCredsPresent: smtpCreds,
+    brevoKeyPresent: brevoKey,
+    smtpVerify,
     smsConfigured,
     shopOrdersEmail:
       process.env.SHOP_ORDERS_EMAIL?.trim() ||
@@ -1136,6 +1152,30 @@ app.get('/api/admin/notifications/status', requireAdmin, (_req, res) => {
       null,
     hint,
   });
+});
+
+app.post('/api/admin/notifications/test-email', requireAdmin, async (req, res) => {
+  if (!isEmailConfigured()) {
+    return res.status(400).json({
+      error:
+        'Email not configured. Set GMAIL_USER + GMAIL_APP_PASSWORD + EMAIL_PROVIDER=gmail on Render, then redeploy.',
+    });
+  }
+  const shop =
+    process.env.SHOP_ORDERS_EMAIL?.trim() ||
+    process.env.GMAIL_USER?.trim() ||
+    process.env.SMTP_USER?.trim() ||
+    '';
+  const to = String(req.body?.to || shop || '').trim();
+  if (!to) {
+    return res.status(400).json({ error: 'No shop inbox (SHOP_ORDERS_EMAIL / GMAIL_USER).' });
+  }
+  const result = await sendEmail({
+    to,
+    subject: 'Velvetclap test — order email is working',
+    text: `This is a test from Velvetclap25 at ${new Date().toISOString()}.\n\nIf you received this, order confirmations are wired correctly.`,
+  });
+  res.json({ ok: result.ok !== false, result });
 });
 
 app.get('/api/admin/orders', requireAdmin, (_req, res) => {
@@ -1471,6 +1511,11 @@ app.listen(PORT, () => {
   if (mailProvider) {
     const via = mailProvider === 'brevo' ? 'Brevo HTTPS' : 'Gmail SMTP';
     console.log(`Order email: enabled (${via}) → shop alerts + customer confirm/shipped`);
+    if (mailProvider === 'smtp') {
+      verifySmtpConnection().catch((err) =>
+        console.error('[Email SMTP] startup verify error:', err.message)
+      );
+    }
   } else {
     console.log(
       'Order email: OFF — Gmail: GMAIL_USER + GMAIL_APP_PASSWORD + EMAIL_PROVIDER=gmail (Render Basic+). Or Brevo: BREVO_API_KEY.'

@@ -16,6 +16,8 @@ You do **not** need Brevo if you use **Render Basic ($7)** with **Gmail App Pass
 
 ## 2. Render → Environment
 
+**After any env change: Save → Manual Deploy** (restart required; editing vars alone does not reload mail).
+
 Set these (same keys you used before):
 
 | Key | Value |
