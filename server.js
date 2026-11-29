@@ -784,41 +784,7 @@ app.post('/api/admin/products', requireAdmin, async (req, res) => {
   const errors = validateProductInput(body);
   if (errors.length) return res.status(400).json({ error: errors.join('; ') });
 
-  const price = Number(body.price);
-  const originalPrice = Number(body.originalPrice) || Math.round(price * 2);
-  const product = {
-    id: body.id && String(body.id).trim() ? String(body.id).trim() : nextProductId(products),
-    title: String(body.title).trim().toUpperCase(),
-    subtitle: String(body.subtitle || '').trim(),
-    category: body.category || 'new-arrivals',
-    fit: body.fit || 'Oversized',
-    tag: body.tag || 'NEW DROP',
-    tagType: body.tagType || 'lime',
-    discount: body.discount || `${Math.max(0, Math.round((1 - price / originalPrice) * 100))}% OFF`,
-    price,
-    originalPrice,
-    rating: Number(body.rating) || 4.8,
-    reviewsCount: Number(body.reviewsCount) || 0,
-    colors: body.colors.map((c) => ({
-      name: c.name || 'Default',
-      hex: c.hex || '#262626',
-      image: normalizeImageUrlInput(c.image),
-    })),
-    sizes: Array.isArray(body.sizes) && body.sizes.length ? body.sizes : ['S', 'M', 'L', 'XL'],
-    stockLeft: Number(body.stockLeft) ?? 10,
-    details: String(body.details || '').trim(),
-    ...(() => {
-      const parsed = parseAudienceField(body.audience);
-      const extra = normalizePromoShelves(body.promoShelves);
-      const promoShelves = [...new Set([...parsed.promoShelves, ...extra])];
-      return {
-        audience: parsed.audience,
-        promoShelves: promoShelves.length ? promoShelves : undefined,
-      };
-    })(),
-    collection: body.collection || null,
-  };
-  if (product.promoShelves === undefined) delete product.promoShelves;
+  const product = applyAdminProductBody(body);
 
   if (products.some((p) => p.id === product.id)) {
     return res.status(409).json({ error: `Product id ${product.id} already exists` });
@@ -830,6 +796,70 @@ app.post('/api/admin/products', requireAdmin, async (req, res) => {
   res.status(201).json({
     ok: true,
     product: withOptimizedImages(product),
+    catalogSync: catalogSync.enabled
+      ? catalogSync
+      : {
+          enabled: false,
+          hint: 'Set GITHUB_TOKEN + GITHUB_OWNER + GITHUB_REPO on Render, then redeploy latest code.',
+        },
+  });
+});
+
+function applyAdminProductBody(body, existing = null) {
+  const price = Number(body.price);
+  const originalPrice = Number(body.originalPrice) || Math.round(price * 2);
+  const parsed = parseAudienceField(body.audience);
+  const extra = normalizePromoShelves(body.promoShelves);
+  const promoShelves = [...new Set([...parsed.promoShelves, ...extra])];
+  const product = {
+    id: existing ? existing.id : body.id && String(body.id).trim() ? String(body.id).trim() : nextProductId(products),
+    title: String(body.title).trim().toUpperCase(),
+    subtitle: String(body.subtitle || '').trim(),
+    category: body.category || (existing && existing.category) || 'new-arrivals',
+    fit: body.fit || (existing && existing.fit) || 'Oversized',
+    tag: body.tag || (existing && existing.tag) || 'NEW DROP',
+    tagType: body.tagType || (existing && existing.tagType) || 'lime',
+    discount:
+      body.discount ||
+      `${Math.max(0, Math.round((1 - price / originalPrice) * 100))}% OFF`,
+    price,
+    originalPrice,
+    rating: body.rating !== undefined ? Number(body.rating) : (existing && existing.rating) || 4.8,
+    reviewsCount:
+      body.reviewsCount !== undefined ? Number(body.reviewsCount) : (existing && existing.reviewsCount) || 0,
+    colors: body.colors.map((c) => ({
+      name: c.name || 'Default',
+      hex: c.hex || '#262626',
+      image: normalizeImageUrlInput(c.image),
+    })),
+    sizes: Array.isArray(body.sizes) && body.sizes.length ? body.sizes : ['S', 'M', 'L', 'XL'],
+    stockLeft: body.stockLeft !== undefined ? Number(body.stockLeft) : (existing && existing.stockLeft) ?? 10,
+    details: String(body.details || '').trim(),
+    audience: parsed.audience,
+    collection: body.collection !== undefined ? body.collection : (existing && existing.collection) || null,
+  };
+  if (promoShelves.length) product.promoShelves = promoShelves;
+  else if (existing && existing.promoShelves) delete product.promoShelves;
+  return product;
+}
+
+app.patch('/api/admin/products/:id', requireAdmin, async (req, res) => {
+  reloadProducts();
+  const id = String(req.params.id || '').trim();
+  const idx = products.findIndex((p) => p.id === id);
+  if (idx === -1) return res.status(404).json({ error: 'Product not found' });
+
+  const body = req.body || {};
+  const errors = validateProductInput(body);
+  if (errors.length) return res.status(400).json({ error: errors.join('; ') });
+
+  const updated = applyAdminProductBody(body, products[idx]);
+  products[idx] = updated;
+  const catalogJson = saveProductsRaw(products);
+  const catalogSync = await runCatalogGitHubSync(catalogJson);
+  res.json({
+    ok: true,
+    product: withOptimizedImages(updated),
     catalogSync: catalogSync.enabled
       ? catalogSync
       : {

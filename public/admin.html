@@ -47,7 +47,11 @@
       </section>
 
       <form id="add-form" class="border border-zinc-700 p-6 bg-[#121215] space-y-4">
-        <h2 class="font-bold text-white uppercase text-sm">Add product</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="product-form-title" class="font-bold text-white uppercase text-sm">Add product</h2>
+          <button type="button" id="btn-cancel-edit" class="hidden text-xs text-zinc-400 hover:text-white uppercase font-bold border border-zinc-600 px-2 py-1">Cancel edit</button>
+        </div>
+        <p id="edit-product-hint" class="hidden text-[11px] text-lime-300 border border-lime-900/40 bg-lime-950/20 px-2 py-1.5">Editing an existing SKU — photos, price, stock, and category will update on save.</p>
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
             <label class="text-xs text-zinc-400">Title *</label>
@@ -161,6 +165,8 @@
   <script>
     const STORAGE_KEY = 'vc25_admin_token';
     let token = sessionStorage.getItem(STORAGE_KEY) || '';
+    let catalogProducts = [];
+    let editingProductId = null;
 
     function headers() {
       return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
@@ -429,9 +435,87 @@
       }
     }
 
+    function audienceToSelectValue(p) {
+      const shelves = Array.isArray(p.promoShelves) ? p.promoShelves : [];
+      if (shelves.includes('genz') && shelves.includes('weekend')) return 'genz-weekend';
+      if (shelves.includes('genz')) return 'genz';
+      if (shelves.includes('weekend')) return 'weekend';
+      return p.audience || 'unisex';
+    }
+
+    function resetProductFormDefaults(form) {
+      form.reset();
+      form.querySelector('[name="sizes"]').value = 'S, M, L, XL';
+      form.querySelector('[name="colorName"]').value = 'Front';
+      form.querySelector('[name="image2Name"]').value = 'Back view';
+      form.querySelector('[name="image3Name"]').value = 'Detail';
+      form.querySelector('[name="image4Name"]').value = 'Lifestyle';
+      form.querySelector('[name="stockLeft"]').value = '10';
+      form.querySelector('[name="fit"]').value = 'Oversized';
+    }
+
+    function setProductFormMode(mode, product = null) {
+      const titleEl = document.getElementById('product-form-title');
+      const hintEl = document.getElementById('edit-product-hint');
+      const cancelBtn = document.getElementById('btn-cancel-edit');
+      const submitBtn = document.getElementById('btn-add-product');
+      if (mode === 'edit' && product) {
+        editingProductId = product.id;
+        titleEl.textContent = `Edit · ${product.id}`;
+        hintEl.classList.remove('hidden');
+        cancelBtn.classList.remove('hidden');
+        submitBtn.textContent = 'Save changes';
+      } else {
+        editingProductId = null;
+        titleEl.textContent = 'Add product';
+        hintEl.classList.add('hidden');
+        cancelBtn.classList.add('hidden');
+        submitBtn.textContent = 'Add product';
+      }
+    }
+
+    function startEditProduct(id) {
+      const p = catalogProducts.find((x) => x.id === id);
+      if (!p) return;
+      const form = document.getElementById('add-form');
+      resetProductFormDefaults(form);
+      form.querySelector('[name="title"]').value = p.title || '';
+      form.querySelector('[name="subtitle"]').value = p.subtitle || '';
+      form.querySelector('[name="price"]').value = p.price ?? '';
+      form.querySelector('[name="originalPrice"]').value = p.originalPrice ?? '';
+      form.querySelector('[name="category"]').value = p.category || 'new-arrivals';
+      form.querySelector('[name="audience"]').value = audienceToSelectValue(p);
+      form.querySelector('[name="fit"]').value = p.fit || 'Oversized';
+      form.querySelector('[name="sizes"]').value = (p.sizes || []).join(', ');
+      form.querySelector('[name="stockLeft"]').value = p.stockLeft ?? 10;
+      form.querySelector('[name="details"]').value = p.details || '';
+      const gallerySlots = [
+        { nameKey: 'colorName', urlKey: 'image', defaultName: 'Front' },
+        { nameKey: 'image2Name', urlKey: 'image2', defaultName: 'Back view' },
+        { nameKey: 'image3Name', urlKey: 'image3', defaultName: 'Detail' },
+        { nameKey: 'image4Name', urlKey: 'image4', defaultName: 'Lifestyle' },
+      ];
+      (p.colors || []).forEach((c, i) => {
+        const slot = gallerySlots[i];
+        if (!slot) return;
+        form.querySelector(`[name="${slot.nameKey}"]`).value = c.name || slot.defaultName;
+        form.querySelector(`[name="${slot.urlKey}"]`).value = c.image || '';
+      });
+      setProductFormMode('edit', p);
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function cancelProductEdit() {
+      const form = document.getElementById('add-form');
+      resetProductFormDefaults(form);
+      setProductFormMode('add');
+      document.getElementById('form-msg').textContent = '';
+    }
+
     async function loadProducts() {
       await loadCatalogSyncStatus();
       const data = await api('/api/admin/products');
+      catalogProducts = data.products || [];
       document.getElementById('product-count').textContent = `${data.products.length} products in catalog`;
       const ul = document.getElementById('product-list');
       ul.innerHTML = data.products.map((p) => {
@@ -450,12 +534,19 @@
             <div class="text-[#D4612F] text-xs">₹${p.price} · ${p.id} · ${aud}${(p.colors?.length || 0) > 1 ? ' · <span class="text-zinc-400">' + p.colors.length + ' photos</span>' : ''}</div>
             ${shelfBadges ? `<div class="mt-1 flex flex-wrap gap-1">${shelfBadges}</div>` : ''}
           </div>
-          <button type="button" data-id="${p.id}" class="btn-del text-xs text-red-400 hover:text-red-300 uppercase font-bold shrink-0">Delete</button>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button type="button" data-id="${p.id}" class="btn-edit text-xs text-lime-400 hover:text-lime-200 uppercase font-bold">Edit</button>
+            <button type="button" data-id="${p.id}" class="btn-del text-xs text-red-400 hover:text-red-300 uppercase font-bold">Delete</button>
+          </div>
         </li>`;
       }).join('');
+      ul.querySelectorAll('.btn-edit').forEach((btn) => {
+        btn.addEventListener('click', () => startEditProduct(btn.dataset.id));
+      });
       ul.querySelectorAll('.btn-del').forEach((btn) => {
         btn.addEventListener('click', async () => {
           if (!confirm('Remove this product from the live catalog?')) return;
+          if (editingProductId === btn.dataset.id) cancelProductEdit();
           await api(`/api/admin/products/${btn.dataset.id}`, { method: 'DELETE' });
           await loadProducts();
         });
@@ -529,17 +620,12 @@
       return { ok: true, url: img };
     }
 
-    document.getElementById('add-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const submitBtn = document.getElementById('btn-add-product');
-      const msg = document.getElementById('form-msg');
-      const fd = new FormData(form);
+    function buildProductBodyFromForm(form, fd, msg) {
       const price = Number(fd.get('price'));
       if (!Number.isFinite(price) || price < 1) {
         msg.className = 'text-xs text-red-400';
         msg.textContent = 'Enter a valid price (₹).';
-        return;
+        return null;
       }
       const gallerySlots = [
         { nameKey: 'colorName', urlKey: 'image', defaultName: 'Front', required: true },
@@ -554,7 +640,7 @@
           if (slot.required) {
             msg.className = 'text-xs text-red-400';
             msg.textContent = 'Photo 1 URL is required.';
-            return;
+            return null;
           }
           continue;
         }
@@ -562,7 +648,7 @@
         if (!check.ok) {
           msg.className = 'text-xs text-red-400';
           msg.textContent = `Photo ${colors.length + 1}: ${check.message}`;
-          return;
+          return null;
         }
         const urlInput = form.querySelector(`[name="${slot.urlKey}"]`);
         if (urlInput && check.url !== rawUrl) urlInput.value = check.url;
@@ -571,7 +657,8 @@
       }
       const originalPrice = Number(fd.get('originalPrice')) || Math.round(price * 2);
       const discountPct = Math.round((1 - price / originalPrice) * 100);
-      const body = {
+      const existing = editingProductId ? catalogProducts.find((p) => p.id === editingProductId) : null;
+      return {
         title: fd.get('title'),
         subtitle: fd.get('subtitle') || '',
         category: fd.get('category'),
@@ -580,40 +667,59 @@
         price,
         originalPrice,
         discount: `${Math.max(0, discountPct)}% OFF`,
-        tag: 'NEW DROP',
-        tagType: 'lime',
+        tag: existing?.tag || 'NEW DROP',
+        tagType: existing?.tagType || 'lime',
         sizes: String(fd.get('sizes')).split(',').map((s) => s.trim()).filter(Boolean),
         stockLeft: Number(fd.get('stockLeft')) || 0,
         colors,
         details: fd.get('details') || '',
-        rating: 4.8,
-        reviewsCount: 0,
+        rating: existing?.rating ?? 4.8,
+        reviewsCount: existing?.reviewsCount ?? 0,
+        collection: existing?.collection ?? null,
       };
+    }
+
+    function formatCatalogSyncMessage(result, verb) {
+      if (result.catalogSync?.ok) {
+        return { className: 'text-xs text-lime-400', text: `Product ${verb} + saved to GitHub (deploy may take ~1 min).` };
+      }
+      if (result.catalogSync?.message && result.catalogSync.enabled) {
+        return {
+          className: 'text-xs text-red-400',
+          text: `Product ${verb} on store but GitHub sync failed: ${result.catalogSync.message}`,
+        };
+      }
+      if (result.catalogSync?.hint) {
+        return { className: 'text-xs text-[#D4612F]', text: `Product ${verb}. ${result.catalogSync.hint}` };
+      }
+      return { className: 'text-xs text-[#D4612F]', text: `Product ${verb} — visible on the store now.` };
+    }
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', cancelProductEdit);
+
+    document.getElementById('add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const submitBtn = document.getElementById('btn-add-product');
+      const msg = document.getElementById('form-msg');
+      const fd = new FormData(form);
+      const body = buildProductBodyFromForm(form, fd, msg);
+      if (!body) return;
+
+      const isEdit = Boolean(editingProductId);
       const prevLabel = submitBtn.textContent;
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Adding…';
+      submitBtn.textContent = isEdit ? 'Saving…' : 'Adding…';
       msg.textContent = '';
       try {
-        const created = await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
-        msg.className = 'text-xs text-[#D4612F]';
-        if (created.catalogSync?.ok) {
-          msg.className = 'text-xs text-lime-400';
-          msg.textContent = `Product added + saved to GitHub (deploy may take ~1 min).`;
-        } else if (created.catalogSync?.message && created.catalogSync.enabled) {
-          msg.className = 'text-xs text-red-400';
-          msg.textContent = `Product added on store but GitHub sync failed: ${created.catalogSync.message}`;
-        } else if (created.catalogSync?.hint) {
-          msg.textContent = `Product added. ${created.catalogSync.hint}`;
-        } else {
-          msg.textContent = 'Product added — visible on the store now.';
-        }
-        form.reset();
-        form.querySelector('[name="sizes"]').value = 'S, M, L, XL';
-        form.querySelector('[name="colorName"]').value = 'Front';
-        form.querySelector('[name="image2Name"]').value = 'Back view';
-        form.querySelector('[name="image3Name"]').value = 'Detail';
-        form.querySelector('[name="image4Name"]').value = 'Lifestyle';
-        form.querySelector('[name="stockLeft"]').value = '10';
+        const result = isEdit
+          ? await api(`/api/admin/products/${editingProductId}`, { method: 'PATCH', body: JSON.stringify(body) })
+          : await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
+        const synced = formatCatalogSyncMessage(result, isEdit ? 'updated' : 'added');
+        msg.className = synced.className;
+        msg.textContent = synced.text;
+        resetProductFormDefaults(form);
+        setProductFormMode('add');
         await loadProducts();
       } catch (err) {
         msg.className = 'text-xs text-red-400';
