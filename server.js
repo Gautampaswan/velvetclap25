@@ -529,7 +529,24 @@ function filterProducts(query) {
   }
 
   if (category && category !== 'all') {
-    list = list.filter((p) => p.category === category);
+    if (category === 'jeans') {
+      list = list.filter((p) => {
+        if (p.category === 'jeans') return true;
+        if (p.category !== 'bottoms') return false;
+        const hay = [
+          p.title,
+          p.subtitle,
+          p.details,
+          p.tag,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return /jean|denim/i.test(hay);
+      });
+    } else {
+      list = list.filter((p) => p.category === category);
+    }
   }
   if (fit && fit !== 'ALL') {
     list = list.filter((p) => p.fit === fit);

@@ -485,6 +485,10 @@
           <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb ring-1 ring-white/30" width="28" height="28" />
           <span class="hidden sm:inline">OVERSIZED TEES</span><span class="sm:hidden">OVERSIZED</span>
         </button>
+        <button type="button" data-nav="jeans" class="nav-tab nav-tab-promo nav-tab-clap shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-lime text-black hover:bg-white transition flex items-center gap-1.5">
+          <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb ring-1 ring-black/20" width="28" height="28" />
+          <span>JEANS</span>
+        </button>
         <button type="button" data-nav="genz" class="nav-tab nav-tab-promo nav-tab-clap shrink-0 whitespace-nowrap pl-1 pr-2.5 sm:pr-3 py-1 bg-lime text-black hover:bg-white transition flex items-center gap-1.5">
           <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=80&q=80" alt="" class="nav-tab-thumb ring-1 ring-black/20" width="28" height="28" />
           <span class="hidden sm:inline">GENZ STYLE</span><span class="sm:hidden">GENZ</span>
@@ -581,6 +585,7 @@
             <span class="md:hidden">TEES</span><span class="hidden md:inline">TEES</span>
           </button>
           <button data-cat="bottoms" class="cat-pill shrink-0 whitespace-nowrap px-3 sm:px-3.5 py-2 bg-surface text-zinc-300 border border-wireframe hover:border-white transition">BOTTOMS</button>
+          <button data-cat="jeans" class="cat-pill shrink-0 whitespace-nowrap px-3 sm:px-3.5 py-2 bg-surface text-zinc-300 border border-wireframe hover:border-white transition">JEANS</button>
           <button data-cat="accessories" class="cat-pill shrink-0 whitespace-nowrap px-3 sm:px-3.5 py-2 bg-surface text-zinc-300 border border-wireframe hover:border-white transition">
             <span class="md:hidden">ACCESS</span><span class="hidden md:inline">ACCESSORIES</span>
           </button>
@@ -1018,6 +1023,12 @@
     };
 
     const NAV_SPOTLIGHT = {
+      jeans: {
+        kicker: 'Denim drop',
+        title: 'Jeans & street denim',
+        desc: 'Relaxed, straight, and distressed denim built for daily wear — Dehradun dispatch.',
+        image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=1200&q=80',
+      },
       genz: {
         kicker: 'GenZ style edit',
         title: 'Oversized · Boxy · Street',
@@ -1037,6 +1048,7 @@
       men: { category: 'all', audience: 'men', collection: '', maxPrice: '', fit: 'ALL', searchQuery: '', sortBy: 'trending', promo: '' },
       women: { category: 'all', audience: 'women', collection: '', maxPrice: '', fit: 'ALL', searchQuery: '', sortBy: 'trending', promo: '' },
       oversized: { category: 'tees', audience: 'all', collection: '', maxPrice: '', fit: 'Oversized', searchQuery: '', sortBy: 'trending', promo: '' },
+      jeans: { category: 'jeans', audience: 'all', collection: '', maxPrice: '', fit: 'ALL', searchQuery: '', sortBy: 'trending', promo: '' },
       cargos: { category: 'bottoms', audience: 'all', collection: '', maxPrice: '', fit: 'ALL', searchQuery: 'cargo', sortBy: 'trending', promo: '' },
       collabs: { category: 'all', audience: 'all', collection: 'collab', maxPrice: '', fit: 'ALL', searchQuery: '', sortBy: 'trending', promo: '' },
       genz: { category: 'all', audience: 'all', collection: '', maxPrice: '999', fit: 'ALL', searchQuery: '', sortBy: 'trending', promo: 'genz' },
