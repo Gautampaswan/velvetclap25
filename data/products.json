@@ -551,5 +551,34 @@
     "details": "Key Features\n- Quilted Puffer Design: Horizontal padded sections for a stylish winter look.\n- Attached Hood: Provides additional coverage and warmth.\n- Full-Zip Closure: Convenient front zipper.\n- Lightweight Comfort: Designed for comfortable everyday wear.\n- Full Sleeves: Classic full-sleeve construction.\n- Elasticated Cuffs: Help provide a comfortable sleeve fit.\n- Functional Pockets: Practical storage for daily essentials.\n- Versatile Styling: Suitable for casual outings, travel and winter wear.",
     "audience": "men",
     "collection": null
+  },
+  {
+    "id": "vc-119",
+    "title": "LEXCOT MEN'S CHARCOAL GREY HOODED PUFFER JACKET",
+    "subtitle": "Stay warm and stylish with the LEXCOT Charcoal Grey Puffer Jacket. Featuring a modern horizontal quilted design, padded construction and an attached hood, this jacket is perfect for everyday winter styling, travel and outdoor outings.",
+    "category": "jackets",
+    "fit": "Relaxed Fit",
+    "tag": "NEW DROP",
+    "tagType": "lime",
+    "discount": "50% OFF",
+    "price": 850,
+    "originalPrice": 1700,
+    "rating": 4.8,
+    "reviewsCount": 0,
+    "colors": [
+      {
+        "name": "Front",
+        "hex": "#262626",
+        "image": "https://i.ibb.co/8gsjnKDd/LEXCOT-Men-s-Grey-Puffer-Jacket-Ad.png"
+      }
+    ],
+    "sizes": [
+      "L",
+      "XXL"
+    ],
+    "stockLeft": 5,
+    "details": "Key Features\n- Quilted Puffer Design: Horizontal padded sections for a stylish winter look.\n- Attached Hood: Extra coverage and warmth.\n- Full-Zip Closure: Convenient front zipper.\n- Warm Padded Construction: Designed for cold-weather comfort.\n- Full Sleeves: Provides comfortable coverage.\n- Zippered Side Pockets: Convenient storage for essentials.\n- Stylish Charcoal Grey: Easy to pair with jeans and casual outfits.\n- Versatile Wear: Suitable for casual outings, travel and winter use.",
+    "audience": "men",
+    "collection": null
   }
 ]
