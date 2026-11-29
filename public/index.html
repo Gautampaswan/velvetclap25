@@ -432,10 +432,13 @@
           autocomplete="off"
           enterkeyhint="search"
           placeholder="Search tees, cargo, hoodie, men…" 
-          class="catalog-search-input w-full bg-surface border border-wireframe px-4 py-2 pl-9 pr-16 text-xs font-inter text-white placeholder-zinc-500 focus:outline-none focus:border-lime transition-colors"
+          class="catalog-search-input w-full bg-surface border border-wireframe px-4 py-2 pl-9 pr-20 lg:pr-24 text-xs font-inter text-white placeholder-zinc-500 focus:outline-none focus:border-lime transition-colors"
         />
         <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 pointer-events-none"></i>
-        <span class="absolute right-3 text-[10px] font-space text-zinc-500 border border-wireframe px-1.5 py-0.5 pointer-events-none hidden lg:inline">⌘K</span>
+        <button type="button" id="btn-search-submit" class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 border border-wireframe bg-canvas text-zinc-300 hover:text-lime hover:border-lime transition" aria-label="Search catalog" title="Search">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+        <span class="absolute right-12 text-[10px] font-space text-zinc-500 border border-wireframe px-1.5 py-0.5 pointer-events-none hidden xl:inline">⌘K</span>
       </div>
 
       <!-- Action Cluster -->
@@ -509,9 +512,12 @@
           autocomplete="off"
           enterkeyhint="search"
           placeholder="Search clothes — tee, cargo, bag…"
-          class="catalog-search-input w-full bg-canvas border border-wireframe px-4 py-2.5 pl-9 pr-10 text-xs font-inter text-white placeholder-zinc-500 focus:outline-none focus:border-lime"
+          class="catalog-search-input w-full bg-canvas border border-wireframe px-4 py-2.5 pl-9 pr-[4.25rem] text-xs font-inter text-white placeholder-zinc-500 focus:outline-none focus:border-lime"
         />
         <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <button type="button" id="btn-search-submit-mobile" class="absolute right-9 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 border border-wireframe bg-surface text-zinc-300 hover:text-lime hover:border-lime transition" aria-label="Search catalog" title="Search">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
         <button type="button" id="btn-clear-search-mobile" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white p-1 hidden" aria-label="Clear search">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -1975,10 +1981,12 @@
         state.collection = '';
         state.maxPrice = '';
         state.fit = 'ALL';
+        state.size = 'ALL';
         state.promo = '';
         state.activeNav = '';
         syncNavTabsUI();
         syncCategoryPillsUI();
+        syncSizeButtonsUI();
       }
 
       return refreshCatalog().then(() => {
@@ -1989,6 +1997,19 @@
     function syncNavTabsUI() {
       document.querySelectorAll('.nav-tab').forEach((tab) => {
         tab.classList.toggle('nav-tab-active', tab.getAttribute('data-nav') === state.activeNav);
+      });
+    }
+
+    function syncSizeButtonsUI() {
+      document.querySelectorAll('.size-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-size') === state.size;
+        btn.classList.toggle('bg-lime', active);
+        btn.classList.toggle('text-black', active);
+        btn.classList.toggle('border-lime', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('bg-surface', !active);
+        btn.classList.toggle('text-zinc-300', !active);
+        btn.classList.toggle('border-wireframe', !active);
       });
     }
 
@@ -2162,8 +2183,20 @@
           }
         });
       }
+      function submitSearchFromButton() {
+        const desktop = document.getElementById('search-input');
+        const mobile = document.getElementById('search-input-mobile');
+        const el = desktop && desktop.offsetParent !== null ? desktop : mobile;
+        clearTimeout(searchDebounce);
+        applySearchQuery(el?.value || '', { scroll: true });
+        el?.focus();
+      }
+
       bindSearchInput(document.getElementById('search-input'));
       bindSearchInput(document.getElementById('search-input-mobile'));
+
+      document.getElementById('btn-search-submit')?.addEventListener('click', submitSearchFromButton);
+      document.getElementById('btn-search-submit-mobile')?.addEventListener('click', submitSearchFromButton);
 
       document.getElementById('btn-clear-search-mobile')?.addEventListener('click', () => {
         clearTimeout(searchDebounce);

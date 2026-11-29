@@ -13,7 +13,11 @@ const {
   isEmailConfigured,
   customerEmailNeedsResend,
 } = require('./lib/email');
-const { normalizeAudience, matchesProductSearch } = require('./lib/catalogSearch');
+const {
+  normalizeAudience,
+  matchesProductSearch,
+  productSearchScore,
+} = require('./lib/catalogSearch');
 const { buildSupportReply, getSupportContacts } = require('./lib/supportBot');
 const { csvToRecords, recordToAdminBody, getCsvTemplate } = require('./lib/csvCatalogImport');
 
@@ -567,8 +571,10 @@ function filterProducts(query) {
       (p) => p.sizes.includes(size) || p.sizes.includes('ONE SIZE')
     );
   }
-  if (q && String(q).trim()) {
-    list = list.filter((p) => matchesProductSearch(p, q));
+  const searchTerm = q && String(q).trim() ? String(q).trim() : '';
+  if (searchTerm) {
+    list = list.filter((p) => matchesProductSearch(p, searchTerm));
+    list.sort((a, b) => productSearchScore(b, searchTerm) - productSearchScore(a, searchTerm));
   }
 
   if (promo === 'genz' || promo === 'weekend') {
@@ -576,6 +582,10 @@ function filterProducts(query) {
   }
 
   const sortBy = sort || 'trending';
+  const skipDefaultSort = Boolean(searchTerm) && (!sort || sort === 'trending');
+  if (skipDefaultSort) {
+    return list.map(withOptimizedImages);
+  }
   if (sortBy === 'price-low') list.sort((a, b) => a.price - b.price);
   else if (sortBy === 'price-high') list.sort((a, b) => b.price - a.price);
   else if (sortBy === 'discount') {
