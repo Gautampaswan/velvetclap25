@@ -47,6 +47,7 @@ See [.env.example](../.env.example). Summary:
 | `PORT` | Auto on Render | HTTP port (default 3000) |
 | `ADMIN_PASSWORD` | Recommended | Bearer token for `/api/admin/*` and admin UI |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Optional | Live Razorpay checkout; without → demo checkout path |
+| CSS build | Deploy | `npm run build:css` runs on Render (`tailwind-built.css` — do not use Tailwind CDN in production) |
 | `BREVO_API_KEY` / `BREVO_SENDER_EMAIL` | **Render free** | Order email via HTTPS (see [BREVO_SETUP.md](./BREVO_SETUP.md)) |
 | `GMAIL_USER` / `GMAIL_APP_PASSWORD` | Paid Render / local | SMTP via Gmail app password |
 | `SHOP_ORDERS_EMAIL` | Optional | Shop alert inbox (defaults to Brevo sender or Gmail user) |
