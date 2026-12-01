@@ -6,17 +6,22 @@
   <title>VELVETCLAP — Streetwear for Dehradun</title>
   <meta name="description" content="Velvetclap — streetwear for Dehradun. Oversized tees, cargos, and Gen Z fits. Free delivery in Dehradun (248001), same-day on orders ₹600+." />
   <link rel="icon" href="/assets/velvetclap-logo.png" type="image/png" />
-  
-  <!-- Fonts: display + Gen Z sans + logo serif -->
+  <link rel="preload" href="/api/bootstrap" as="fetch" type="application/json" crossorigin="anonymous" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+  <link rel="preconnect" href="https://i.ibb.co" crossorigin>
+  <link rel="dns-prefetch" href="https://unpkg.com" />
+  
+  <!-- Fonts: display + Gen Z sans + logo serif (non-blocking) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"></noscript>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   
   <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 
   <script>
     tailwind.config = {
@@ -2051,20 +2056,65 @@
       }
     }
 
-    async function loadStorefrontNavTabs() {
-      try {
-        const data = await apiFetch('/api/storefront/nav');
-        if (data.tabs && typeof data.tabs === 'object') {
-          navTabVisibility = { ...navTabVisibility, ...data.tabs };
-        }
-        if (data.categories && typeof data.categories === 'object') {
-          shopCategoryVisibility = { ...data.categories };
-        }
-      } catch (_) {
-        /* defaults */
+    function applyStorefrontNavFromPayload(data) {
+      if (data?.tabs && typeof data.tabs === 'object') {
+        navTabVisibility = { ...navTabVisibility, ...data.tabs };
+      }
+      if (data?.categories && typeof data.categories === 'object') {
+        shopCategoryVisibility = { ...data.categories };
       }
       applyNavTabVisibility();
       applyShopCategoryVisibility();
+    }
+
+    function applyPaymentConfigFromPayload(payments) {
+      if (!payments || typeof payments !== 'object') return;
+      paymentConfig = { ...paymentConfig, ...payments };
+      const label = document.getElementById('btn-checkout-label');
+      if (label && paymentConfig.razorpayEnabled) {
+        label.textContent = 'PAY WITH UPI / CARD (RAZORPAY)';
+      }
+    }
+
+    function applyCatalogFromPayload(data) {
+      PRODUCTS = data.products || [];
+      if (typeof data.total === 'number') state.catalogTotal = data.total;
+      const catAll = document.getElementById('cat-all-count');
+      if (catAll) catAll.textContent = String(state.catalogTotal || PRODUCTS.length);
+    }
+
+    function showCatalogSkeleton(count = 6) {
+      if (!productGridEl) return;
+      productGridEl.innerHTML = Array.from({ length: count }, () => `
+        <div class="bg-surface border border-wireframe aspect-[4/5] animate-pulse" aria-hidden="true">
+          <div class="h-full w-full bg-zinc-800/40"></div>
+        </div>
+      `).join('');
+    }
+
+    async function loadBootstrap() {
+      const data = await apiFetch('/api/bootstrap');
+      applyStorefrontNavFromPayload(data);
+      if (navTabVisibility[state.activeNav] === false) {
+        await applyNavFilter(firstEnabledNavTab());
+        applyPaymentConfigFromPayload(data.payments);
+        return;
+      }
+      applyPaymentConfigFromPayload(data.payments);
+      applyCatalogFromPayload(data);
+      hydrateCartProducts();
+      renderProducts();
+      updateCatalogSpotlight();
+      updateCartState();
+    }
+
+    async function loadStorefrontNavTabs() {
+      try {
+        const data = await apiFetch('/api/storefront/nav');
+        applyStorefrontNavFromPayload(data);
+      } catch (_) {
+        /* defaults */
+      }
       if (navTabVisibility[state.activeNav] === false) {
         await applyNavFilter(firstEnabledNavTab());
       }
@@ -2449,11 +2499,8 @@
 
     async function loadPaymentConfig() {
       try {
-        paymentConfig = await apiFetch('/api/payments/config');
-        const label = document.getElementById('btn-checkout-label');
-        if (label && paymentConfig.razorpayEnabled) {
-          label.textContent = 'PAY WITH UPI / CARD (RAZORPAY)';
-        }
+        const data = await apiFetch('/api/payments/config');
+        applyPaymentConfigFromPayload(data);
       } catch (_) { /* keep defaults */ }
     }
 
@@ -3015,15 +3062,21 @@
       setupFilterListeners();
       setupNavAndFooterLinks();
       setupSupportChat();
+      showCatalogSkeleton();
       try {
-        await loadStorefrontNavTabs();
-        await loadPaymentConfig();
-        await refreshCatalog();
+        await loadBootstrap();
         headerWishlistCount.textContent = state.wishlist.length;
       } catch (err) {
-        productGridEl.innerHTML = `<p class="text-coral-urgent font-space text-sm col-span-full">Failed to load vault catalog. Is the server running?</p>`;
-        triggerToast(err.message);
+        try {
+          await Promise.all([loadStorefrontNavTabs(), loadPaymentConfig()]);
+          await refreshCatalog();
+          headerWishlistCount.textContent = state.wishlist.length;
+        } catch (fallbackErr) {
+          productGridEl.innerHTML = `<p class="text-coral-urgent font-space text-sm col-span-full">Failed to load vault catalog. Is the server running?</p>`;
+          triggerToast(fallbackErr.message || err.message);
+        }
       }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     });
   </script>
 </body>

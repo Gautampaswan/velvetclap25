@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const compression = require('compression');
 const cors = require('cors');
 const crypto = require('crypto');
 const path = require('path');
@@ -81,6 +82,7 @@ function markVaultOrderPaid(orderRef, orderId, paymentId) {
 }
 
 app.use(cors());
+app.use(compression());
 app.use(express.json());
 
 /** Canonical public URL (set SITE_URL on Render after custom domain). */
@@ -121,7 +123,16 @@ ${urls
   res.send(body);
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0,
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
 
 const productsPath = path.join(__dirname, 'data', 'products.json');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
@@ -690,6 +701,33 @@ app.post('/api/support/chat', (req, res) => {
 app.get('/api/storefront/nav', (_req, res) => {
   const { navTabs, categories } = loadStorefrontRaw();
   res.json({ tabs: navTabs, categories, ids: NAV_TAB_IDS });
+});
+
+/** One round-trip for first paint: nav toggles + default catalog + payments. */
+app.get('/api/bootstrap', (req, res) => {
+  reloadProducts();
+  const { navTabs, categories } = loadStorefrontRaw();
+  const list = filterProducts({
+    category: 'all',
+    audience: 'all',
+    fit: 'ALL',
+    size: 'ALL',
+    sort: 'trending',
+  });
+  res.set('Cache-Control', 'private, max-age=30');
+  res.json({
+    tabs: navTabs,
+    categories,
+    ids: NAV_TAB_IDS,
+    products: list,
+    total: products.length,
+    payments: {
+      razorpayEnabled,
+      keyId: razorpayEnabled ? RAZORPAY_KEY_ID : null,
+      currency: 'INR',
+      brand: 'VELVETCLAP25',
+    },
+  });
 });
 
 function maskEmailForHealth(raw) {

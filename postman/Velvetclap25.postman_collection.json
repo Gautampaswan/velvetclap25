@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "Velvetclap25 API",
+    "description": "Storefront + admin APIs. Set environment Velvetclap25 and adminPassword before admin calls.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "Bootstrap (homepage load)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/bootstrap"
+          }
+        },
+        {
+          "name": "Products list",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?category=all&q=&sort=trending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "category", "value": "all" },
+                { "key": "q", "value": "jacket" },
+                { "key": "sort", "value": "trending" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Product by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Storefront nav",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/storefront/nav"
+          }
+        },
+        {
+          "name": "Payments config",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/config"
+          }
+        },
+        {
+          "name": "Delivery check pincode",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pincode\": \"248001\"\n}"
+            },
+            "url": "{{baseUrl}}/api/delivery/check"
+          }
+        },
+        {
+          "name": "Validate coupon VC25",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"VC25\",\n  \"subtotal\": 800\n}"
+            },
+            "url": "{{baseUrl}}/api/coupons/validate"
+          }
+        },
+        {
+          "name": "Track order",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/track?orderRef={{orderRef}}&phone=9837765549",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "track"],
+              "query": [
+                { "key": "orderRef", "value": "{{orderRef}}" },
+                { "key": "phone", "value": "9837765549" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Support chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"oversized tee under 699\"\n}"
+            },
+            "url": "{{baseUrl}}/api/support/chat"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders (careful on production)",
+      "item": [
+        {
+          "name": "Place order COD",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.orderRef) pm.environment.set('orderRef', j.orderRef);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMethod\": \"cod\",\n  \"couponCode\": \"\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"size\": \"L\",\n      \"quantity\": 1,\n      \"colorIndex\": 0\n    }\n  ],\n  \"customer\": {\n    \"name\": \"Postman Test\",\n    \"phone\": \"9837765549\",\n    \"pincode\": \"248001\",\n    \"address\": \"Shastri Nagar Dehradun test order from Postman\",\n    \"email\": \"you@gmail.com\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/orders"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{adminPassword}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "Admin status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/status"
+          }
+        },
+        {
+          "name": "Notifications status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/notifications/status"
+          }
+        },
+        {
+          "name": "Test email to shop",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/admin/notifications/test-email"
+          }
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/orders"
+          }
+        },
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/products"
+          }
+        },
+        {
+          "name": "Get storefront nav tabs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/storefront/nav-tabs"
+          }
+        }
+      ]
+    }
+  ]
+}
