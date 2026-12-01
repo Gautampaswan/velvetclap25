@@ -188,6 +188,49 @@
       width: 100%;
       min-width: 0;
     }
+    .section-kicker,
+    .footer-col-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #e8e4e0;
+    }
+    .section-kicker__bar,
+    .footer-col-title__bar {
+      display: block;
+      width: 1.25rem;
+      height: 2px;
+      background: #d4612f;
+      flex-shrink: 0;
+    }
+    .footer-care-actions {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #2a3144;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .footer-care-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #2a3144;
+      background: #10121a;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .footer-care-btn:hover {
+      border-color: #d4612f;
+      color: #e87744;
+    }
     .product-card-image {
       width: 100%;
       max-width: 100%;
@@ -609,7 +652,7 @@
     <!-- ================= PINCODE DELIVERY CHECKER ================= -->
     <section class="border border-wireframe bg-canvas p-4 sm:p-6 md:p-8 mb-10 sm:mb-14 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6">
       <div class="space-y-1 min-w-0">
-        <span class="text-lime font-space text-[11px] font-bold uppercase tracking-widest">// DELIVERY CHECK</span>
+        <span class="section-kicker text-lime"><span class="section-kicker__bar" aria-hidden="true"></span> Delivery check</span>
         <h3 class="font-syne font-bold text-lg sm:text-xl md:text-2xl text-white uppercase leading-snug">See Realistic Timelines For Your Pincode</h3>
         <p class="text-xs text-zinc-400 font-inter">Dehradun (248001): free local delivery · same-day on orders ₹600+. Pan-India free shipping ₹999+. Estimates only; exact dates confirmed when we ship.</p>
       </div>
@@ -666,7 +709,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 mb-10 sm:mb-12">
         
         <div>
-          <h6 class="font-space font-bold text-xs uppercase tracking-wider text-white mb-4">// SHOP CATEGORIES</h6>
+          <h6 class="footer-col-title mb-4"><span class="footer-col-title__bar" aria-hidden="true"></span> Shop categories</h6>
           <ul class="space-y-2 text-xs font-inter text-zinc-400">
             <li><a href="#vault-catalog" data-nav="drops" class="footer-nav hover:text-lime transition">Latest SS25 Drops</a></li>
             <li><a href="#vault-catalog" data-nav="oversized" class="footer-nav hover:text-lime transition">Boxy & Heavyweight Tees</a></li>
@@ -678,18 +721,32 @@
         </div>
 
         <div>
-          <h6 class="font-space font-bold text-xs uppercase tracking-wider text-white mb-4">// CUSTOMER CARE</h6>
+          <h6 class="footer-col-title mb-4"><span class="footer-col-title__bar" aria-hidden="true"></span> Customer care</h6>
           <ul class="space-y-2 text-xs font-inter text-zinc-400">
-            <li><a href="#" data-info="track" class="info-link hover:text-lime transition">Track Order Status</a></li>
-            <li><a href="#" data-info="returns" class="info-link hover:text-lime transition">Easy 2-Day Hassle-Free Returns</a></li>
-            <li><a href="#" data-info="cod" class="info-link hover:text-lime transition">Cash On Delivery (COD) Info</a></li>
-            <li><a href="#" data-info="shipping" class="info-link hover:text-lime transition">Shipping & Express Timeline</a></li>
-            <li><a href="https://wa.me/919876543210" target="_blank" rel="noopener" class="hover:text-lime transition flex items-center gap-1.5 text-lime"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Support Desk</a></li>
+            <li><a href="#" data-info="track" class="info-link hover:text-lime transition">Track order status</a></li>
+            <li><a href="#" data-info="returns" class="info-link hover:text-lime transition">Easy 2-day hassle-free returns</a></li>
+            <li><a href="#" data-info="cod" class="info-link hover:text-lime transition">Cash on delivery (COD)</a></li>
+            <li><a href="#" data-info="shipping" class="info-link hover:text-lime transition">Shipping &amp; express timeline</a></li>
           </ul>
+          <div class="footer-care-actions" aria-label="Contact options">
+            <p id="footer-support-hours" class="text-[10px] text-zinc-500 font-space leading-snug">Mon–Sat, 10 AM – 7 PM (Dehradun)</p>
+            <a id="footer-support-call" href="tel:+919876543210" class="footer-care-btn text-zinc-200 hover:text-lime">
+              <i data-lucide="phone" class="w-3.5 h-3.5 text-clap"></i>
+              <span>Call <span id="footer-support-phone-label" class="text-white">+91 98765 43210</span></span>
+            </a>
+            <a id="footer-support-wa" href="https://wa.me/919876543210" target="_blank" rel="noopener" class="footer-care-btn text-lime hover:text-white">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              WhatsApp support
+            </a>
+            <button type="button" id="footer-open-help-desk" class="footer-care-btn text-zinc-300 w-full text-left">
+              <i data-lucide="messages-square" class="w-3.5 h-3.5 text-velvet-light"></i>
+              Open help desk chat
+            </button>
+          </div>
         </div>
 
         <div class="sm:col-span-2 lg:col-span-1">
-          <h6 class="font-space font-bold text-xs uppercase tracking-wider text-white mb-4">// HOME BASE</h6>
+          <h6 class="footer-col-title mb-4"><span class="footer-col-title__bar" aria-hidden="true"></span> Home base</h6>
           <div class="flex items-center gap-3 mb-4 p-3 border border-wireframe/80 bg-canvas/60">
             <img src="/assets/velvetclap-logo.png" alt="" class="w-11 h-11 object-cover genz-logo-ring ring-1 ring-velvet/40 shrink-0" width="44" height="44" />
             <div class="min-w-0">
@@ -930,6 +987,14 @@
         <button type="button" id="support-chat-close" class="text-zinc-400 hover:text-white p-1" aria-label="Close chat">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
+      </div>
+      <div class="flex gap-2 px-3 py-2 border-b border-wireframe/60 bg-surface/60">
+        <a id="support-quick-call" href="tel:+919876543210" class="flex-1 flex items-center justify-center gap-1.5 py-2 border border-wireframe text-[10px] font-space font-bold uppercase text-zinc-200 hover:border-lime hover:text-lime transition">
+          <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
+        </a>
+        <a id="support-quick-wa" href="https://wa.me/919876543210" target="_blank" rel="noopener" class="flex-1 flex items-center justify-center gap-1.5 py-2 border border-wireframe text-[10px] font-space font-bold uppercase text-lime hover:border-lime hover:bg-lime/10 transition">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+        </a>
       </div>
       <div id="support-chat-messages" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs font-inter text-zinc-200 min-h-[200px] max-h-[340px]"></div>
       <div id="support-chat-chips" class="px-3 pb-2 flex flex-wrap gap-1.5"></div>
@@ -2966,6 +3031,28 @@
       }
     }
 
+    function applySupportContactLinks(cfg) {
+      const c = cfg || supportConfig;
+      if (!c) return;
+      const set = (id, attr, val) => {
+        const el = document.getElementById(id);
+        if (el && val) el.setAttribute(attr, val);
+      };
+      if (c.telUrl) {
+        set('footer-support-call', 'href', c.telUrl);
+        set('support-quick-call', 'href', c.telUrl);
+      }
+      if (c.whatsappUrl) {
+        set('footer-support-wa', 'href', c.whatsappUrl);
+        set('support-quick-wa', 'href', c.whatsappUrl);
+      }
+      const label = document.getElementById('footer-support-phone-label');
+      if (label && c.phoneDisplay) label.textContent = c.phoneDisplay;
+      const hours = document.getElementById('footer-support-hours');
+      if (hours && c.hours) hours.textContent = c.hours;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
     function setupSupportChat() {
       document.getElementById('support-chat-fab')?.addEventListener('click', () => {
         toggleSupportChat(true);
@@ -2981,6 +3068,8 @@
         sendSupportMessage(input?.value || '');
       });
 
+      document.getElementById('footer-open-help-desk')?.addEventListener('click', () => toggleSupportChat(true));
+
       fetch(`${API}/api/support/config`)
         .then((r) => (r.ok ? r.json() : null))
         .then((cfg) => {
@@ -2990,6 +3079,7 @@
               ...cfg,
               telUrl: cfg.telUrl || supportConfig.telUrl,
             };
+            applySupportContactLinks(supportConfig);
           }
         })
         .catch(() => { /* defaults */ });
