@@ -730,13 +730,13 @@
           </ul>
           <div class="footer-care-actions" aria-label="Contact options">
             <p id="footer-support-hours" class="text-[10px] text-zinc-500 font-space leading-snug">Mon–Sat, 10 AM – 7 PM (Dehradun)</p>
-            <a id="footer-support-call" href="tel:+919876543210" class="footer-care-btn text-zinc-200 hover:text-lime">
+            <a id="footer-support-call" href="tel:+919837765549" class="footer-care-btn text-zinc-200 hover:text-lime">
               <i data-lucide="phone" class="w-3.5 h-3.5 text-clap"></i>
-              <span>Call <span id="footer-support-phone-label" class="text-white">+91 98765 43210</span></span>
+              <span>Call <span id="footer-support-phone-label" class="text-white">+91 98377 65549</span></span>
             </a>
-            <a id="footer-support-wa" href="https://wa.me/919876543210" target="_blank" rel="noopener" class="footer-care-btn text-lime hover:text-white">
+            <a id="footer-support-wa" href="https://wa.me/919837765549" target="_blank" rel="noopener" class="footer-care-btn text-lime hover:text-white">
               <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-              WhatsApp support
+              <span>WhatsApp · <span id="footer-support-wa-label" class="text-white">+91 98377 65549</span></span>
             </a>
             <button type="button" id="footer-open-help-desk" class="footer-care-btn text-zinc-300 w-full text-left">
               <i data-lucide="messages-square" class="w-3.5 h-3.5 text-velvet-light"></i>
@@ -989,10 +989,10 @@
         </button>
       </div>
       <div class="flex gap-2 px-3 py-2 border-b border-wireframe/60 bg-surface/60">
-        <a id="support-quick-call" href="tel:+919876543210" class="flex-1 flex items-center justify-center gap-1.5 py-2 border border-wireframe text-[10px] font-space font-bold uppercase text-zinc-200 hover:border-lime hover:text-lime transition">
+        <a id="support-quick-call" href="tel:+919837765549" class="flex-1 flex items-center justify-center gap-1.5 py-2 border border-wireframe text-[10px] font-space font-bold uppercase text-zinc-200 hover:border-lime hover:text-lime transition">
           <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
         </a>
-        <a id="support-quick-wa" href="https://wa.me/919876543210" target="_blank" rel="noopener" class="flex-1 flex items-center justify-center gap-1.5 py-2 border border-wireframe text-[10px] font-space font-bold uppercase text-lime hover:border-lime hover:bg-lime/10 transition">
+        <a id="support-quick-wa" href="https://wa.me/919837765549" target="_blank" rel="noopener" class="flex-1 flex items-center justify-center gap-1.5 py-2 border border-wireframe text-[10px] font-space font-bold uppercase text-lime hover:border-lime hover:bg-lime/10 transition">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
         </a>
       </div>
@@ -2763,9 +2763,9 @@
 
     // --- Help desk (support bot) ---
     let supportConfig = {
-      whatsappUrl: 'https://wa.me/919876543210',
-      phoneDisplay: '+91 98765 43210',
-      telUrl: 'tel:+919876543210',
+      whatsappUrl: 'https://wa.me/919837765549',
+      phoneDisplay: '+91 98377 65549',
+      telUrl: 'tel:+919837765549',
     };
     let supportChatOpen = false;
     let helpDeskIntroShown = false;
@@ -3048,12 +3048,15 @@
       }
       const label = document.getElementById('footer-support-phone-label');
       if (label && c.phoneDisplay) label.textContent = c.phoneDisplay;
+      const waLabel = document.getElementById('footer-support-wa-label');
+      if (waLabel && c.phoneDisplay) waLabel.textContent = c.phoneDisplay;
       const hours = document.getElementById('footer-support-hours');
       if (hours && c.hours) hours.textContent = c.hours;
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function setupSupportChat() {
+      applySupportContactLinks(supportConfig);
       document.getElementById('support-chat-fab')?.addEventListener('click', () => {
         toggleSupportChat(true);
         const box = document.getElementById('support-chat-messages');
