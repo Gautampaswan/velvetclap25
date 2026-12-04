@@ -1,0 +1,8 @@
+node_modules/
+.env
+reports/
+test-results/
+playwright-report/
+blob-report/
+auth/storage/*.json
+!.gitkeep

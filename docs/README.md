@@ -10,6 +10,8 @@ Professional documentation for the **VELVETCLAP25** e-commerce demo/store, deriv
 | [CUSTOM_DOMAIN_AND_SEO.md](./CUSTOM_DOMAIN_AND_SEO.md) | Owner, DevOps | velvetclap.com on Render, DNS, Google Search Console |
 | [KNOWN_ISSUES_AND_ROADMAP.md](./KNOWN_ISSUES_AND_ROADMAP.md) | Product, engineering | Bugs, debt, priorities, future features |
 | [CATALOG_QA_CHECKLIST.md](./CATALOG_QA_CHECKLIST.md) | QA, shop staff | Pre-deploy catalog, filters, promo, pincode tests |
+| [AI_ECOMMERCE_FACTORY_BLUEPRINT.md](./AI_ECOMMERCE_FACTORY_BLUEPRINT.md) | You, AI tools, new clients | Master spec to clone/customize full shops like Velvetclap25 |
+| [AUTOMATION_TESTING.md](./AUTOMATION_TESTING.md) | QA, dev | Playwright JS framework under `playwright-automation-framework/` |
 
 ## Also in repo root
 

@@ -2,5 +2,15 @@ node_modules/
 data/store.json
 .env
 .env.*
+!.env.example
+!**/.env.example
 *.log
 .DS_Store
+
+playwright-automation-framework/node_modules/
+playwright-automation-framework/reports/
+playwright-automation-framework/test-results/
+playwright-automation-framework/playwright-report/
+playwright-automation-framework/.env
+playwright-automation-framework/auth/storage/*.json
+!playwright-automation-framework/auth/storage/.gitkeep
